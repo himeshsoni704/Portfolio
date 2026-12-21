@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Pause, Play, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
+import '../world/aero.css';
 
 // ─────────────────────────────────────────────────────────────
 // MEDIA PLAYER — compact Win7 WMP-inspired floater. Bottom-left.
@@ -25,8 +26,7 @@ export default function MediaPlayer() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-3 w-[320px] overflow-hidden rounded-2xl border border-white/50 shadow-[0_30px_70px_rgba(4,30,60,0.5)]"
-            style={{ background: 'linear-gradient(180deg, rgba(17,40,64,0.94), rgba(7,22,38,0.96))', backdropFilter: 'blur(20px)' }}
+            className="aero-frame aero-night mb-3 w-[320px] overflow-hidden rounded-[12px] text-white"
             data-testid="media-player-panel"
           >
             <div className="flex items-center justify-between border-b border-white/12 px-3.5 py-2">

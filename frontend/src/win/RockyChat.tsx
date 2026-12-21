@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, X } from 'lucide-react';
-import RockyCharacter from '../components/RockyCharacter';
-
-// @ts-ignore — custom element, no types
-const SplineViewerEl = 'spline-viewer' as any;
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-
-// 3D ROCKY SLOT — paste the Spline Rocky model URL here and it
-// replaces the 2D character inside the chat header.
-// e.g. const ROCKY_SPLINE_URL = 'https://prod.spline.design/XXX/scene.splinecode';
-const ROCKY_SPLINE_URL = '';
 
 const SUGGESTIONS = [
   'Who is Himesh?',
@@ -30,9 +21,43 @@ const GREETING: Msg = {
   source: 'demo',
 };
 
+// Portrait = the real-model ball sprite, same Rocky as everywhere else.
+function Portrait({ size, waving }: { size: number; waving?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative block shrink-0 overflow-hidden rounded-full"
+      style={{
+        width: size,
+        height: size,
+        border: '1px solid var(--steel, #35383D)',
+        background: 'var(--graphite, #151719)',
+      }}
+    >
+      <img
+        src="/rocky/rocky-ball-idle.webp"
+        alt=""
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+        style={{ opacity: waving ? 0 : 1 }}
+      />
+      <img
+        src="/rocky/rocky-ball-wave.webp"
+        alt=""
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+        style={{ opacity: waving ? 1 : 0 }}
+      />
+    </span>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────
-// ROCKY AI — floating companion. Bottom-right button → Aero
-// glass chat window. Never invents information about Himesh.
+// ROCKY AI — editorial v2. Small circular portrait bottom-
+// right with a typewriter teaser (no online pill), dark-glass
+// sharp-corner panel. Knowledge/functionality unchanged:
+// backend /api/rocky with local demo fallback; never invents
+// information about Himesh.
 // ─────────────────────────────────────────────────────────────
 
 export default function RockyChat() {
@@ -43,7 +68,8 @@ export default function RockyChat() {
   const [wave, setWave] = useState(false);
   const sessionRef = useRef(`s-${Math.random().toString(36).slice(2)}-${Date.now()}`);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Local demo fallback — used when backend is offline
   const localDemo = (msg: string): string => {
@@ -92,118 +118,206 @@ export default function RockyChat() {
   }, [messages, typing]);
 
   useEffect(() => {
-    if (open) {
-      setWave(true);
-      const t = setTimeout(() => setWave(false), 1600);
-      return () => clearTimeout(t);
-    }
+    if (!open) return;
+    setWave(true);
+    const t = setTimeout(() => setWave(false), 1600);
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); };
   }, [open]);
 
   const [hoverLauncher, setHoverLauncher] = useState(false);
 
+  // Launcher typewriter teaser, cycling through suggestions.
+  const [typed, setTyped] = useState('');
+  useEffect(() => {
+    if (open) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTyped('Ask Rocky anything…');
+      return;
+    }
+    const prompts = ['Ask Rocky anything…', ...SUGGESTIONS];
+    let pi = 0;
+    let ci = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const step = () => {
+      const full = prompts[pi % prompts.length];
+      if (!deleting) {
+        ci += 1;
+        setTyped(full.slice(0, ci));
+        if (ci >= full.length) {
+          deleting = true;
+          timer = setTimeout(step, 2100);
+          return;
+        }
+        timer = setTimeout(step, 52);
+      } else {
+        ci -= 1;
+        setTyped(full.slice(0, ci));
+        if (ci <= 0) {
+          deleting = false;
+          pi += 1;
+          timer = setTimeout(step, 380);
+          return;
+        }
+        timer = setTimeout(step, 24);
+      }
+    };
+    timer = setTimeout(step, 900);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  // periodic wave so the portrait keeps a little life
+  const [launcherWave, setLauncherWave] = useState(false);
+  useEffect(() => {
+    if (open) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cycle = setInterval(() => {
+      setLauncherWave(true);
+      setTimeout(() => setLauncherWave(false), 1800);
+    }, 5200);
+    return () => clearInterval(cycle);
+  }, [open]);
+
   return (
     <>
-      {/* floating launcher */}
+      {/* floating launcher — circular portrait + typewriter teaser */}
       <motion.button
+        ref={triggerRef}
+        type="button"
         data-testid="rocky-chat-trigger"
         onClick={() => setOpen(true)}
         onMouseEnter={() => setHoverLauncher(true)}
         onMouseLeave={() => setHoverLauncher(false)}
         aria-label="Open Rocky AI chat"
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: open ? 0 : 1, scale: open ? 0.6 : 1, pointerEvents: open ? 'none' : 'auto' }}
-        transition={{ delay: open ? 0 : 1.2, duration: 0.5 }}
-        className="fixed bottom-[78px] right-5 z-[150] flex items-center gap-3 rounded-full border-2 border-white/70 py-2 pl-2.5 pr-5 shadow-[0_14px_40px_rgba(10,60,110,0.45)] transition-transform hover:scale-105 active:scale-95"
-        style={{ background: 'linear-gradient(165deg, rgba(246,251,255,0.92), rgba(190,226,250,0.85))', backdropFilter: 'blur(16px)' }}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: open ? 0 : 1, y: open ? 16 : 0, pointerEvents: open ? 'none' : 'auto' }}
+        transition={{ delay: open ? 0 : 0.9, duration: 0.45 }}
+        className="fixed bottom-5 right-5 z-[150] flex items-center gap-3 text-left"
+        style={{ filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.55))' }}
       >
-        <motion.div
-          animate={hoverLauncher ? { x: 0 } : { x: [0, 4, 0, -3, 0] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+        <span
+          className="font-mono2 hidden max-w-[210px] text-right text-[11px] leading-snug sm:block"
+          style={{ color: 'var(--silver, #A2A7AD)', textShadow: '0 1px 10px rgba(11,12,14,0.9)' }}
+          data-testid="rocky-typing-prompt"
+          aria-hidden="true"
         >
-          <RockyCharacter
-            className="h-10 w-10"
-            mode={hoverLauncher ? 'wave' : 'walk'}
-            facing={hoverLauncher ? 'center' : 'right'}
+          {typed}
+          <span
+            className="ml-0.5 inline-block h-[11px] w-[6px] translate-y-[1px] animate-pulse"
+            style={{ background: 'var(--ice, #B8D4E5)' }}
           />
-        </motion.div>
-        <span className="text-left">
-          <span className="block text-[12px] font-bold tracking-wide text-[#173A5E]">Rocky AI</span>
-          <span className="flex items-center gap-1.5 font-mono text-[8px] tracking-[0.2em] text-[#1E7A4E]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1E7A4E]" /> ONLINE
-          </span>
         </span>
+        <Portrait size={56} waving={hoverLauncher || launcherWave} />
       </motion.button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 26, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 26, scale: 0.95 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className={`fixed z-[155] flex flex-col overflow-hidden rounded-2xl border border-white/60 shadow-[0_40px_90px_rgba(4,30,60,0.5)] ${
-              mobile
-                ? 'inset-x-3 bottom-[68px] h-[68vh]'
-                : 'bottom-[78px] right-5 h-[560px] max-h-[74vh] w-[400px]'
-            }`}
-            style={{ background: 'linear-gradient(170deg, rgba(246,251,255,0.96), rgba(222,238,251,0.94))', backdropFilter: 'blur(24px)' }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 18 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-3 bottom-4 z-[155] flex h-[68dvh] flex-col overflow-hidden sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[540px] sm:max-h-[76dvh] sm:w-[380px]"
+            style={{
+              background: 'linear-gradient(165deg, rgba(21,23,25,0.92), rgba(11,12,14,0.94))',
+              backdropFilter: 'blur(22px) saturate(1.2)',
+              WebkitBackdropFilter: 'blur(22px) saturate(1.2)',
+              border: '1px solid var(--steel, #35383D)',
+              boxShadow: '0 40px 90px rgba(0,0,0,0.65)',
+              color: 'var(--frost, #E8EBED)',
+            }}
             role="dialog"
+            aria-modal="false"
             aria-label="Rocky AI chat"
             data-testid="rocky-chat-window"
           >
-            {/* title bar */}
-            <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/60 bg-gradient-to-b from-[#D5ECFD]/95 to-[#ABD6F6]/85 px-3">
-              <div className="flex items-center gap-2.5">
-                <span className="block">
-                  {ROCKY_SPLINE_URL ? (
-                    <SplineViewerEl url={ROCKY_SPLINE_URL} className="block h-7 w-7" />
-                  ) : (
-                    <RockyCharacter className="h-8 w-8" mode={wave ? 'wave' : 'idle'} waving={wave} />
-                  )}
-                </span>
-                <span className="text-[12.5px] font-semibold tracking-wide text-[#1A3A5C]">Rocky AI</span>
-                <span className="flex items-center gap-1.5 rounded-full border border-[#7CCFA5] bg-[#E4F7EE] px-2 py-0.5 font-mono text-[8px] tracking-[0.18em] text-[#1E7A4E]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1E7A4E]" /> ONLINE
+            {/* header */}
+            <div
+              className="flex shrink-0 items-center justify-between px-4 py-3"
+              style={{ borderBottom: '1px solid var(--steel, #35383D)' }}
+            >
+              <div className="flex items-center gap-3">
+                <Portrait size={34} waving={wave} />
+                <span>
+                  <span className="font-grotesk block text-[14px] font-medium leading-none">Rocky</span>
+                  <span
+                    className="font-mono2 mt-1 block text-[9px] uppercase tracking-[0.26em]"
+                    style={{ color: 'var(--silver, #A2A7AD)' }}
+                  >
+                    AI companion
+                  </span>
                 </span>
               </div>
               <button
+                type="button"
                 data-testid="rocky-chat-close"
-                onClick={() => setOpen(false)}
+                onClick={() => { setOpen(false); triggerRef.current?.focus(); }}
                 aria-label="Close Rocky chat"
-                className="grid h-7 w-8 place-items-center rounded-md border border-[#E8A9A0] bg-gradient-to-b from-[#F09588] to-[#D2554A] text-white shadow-sm transition-all hover:from-[#F8A89C] active:scale-95"
+                className="grid h-8 w-8 place-items-center transition-colors hover:bg-white/[0.07]"
+                style={{ border: '1px solid var(--steel, #35383D)', color: 'var(--frost, #E8EBED)' }}
               >
                 <X className="h-3.5 w-3.5" strokeWidth={2.5} />
               </button>
             </div>
 
             {/* messages */}
-            <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" data-testid="rocky-messages">
+            <div
+              ref={scrollRef}
+              className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              data-testid="rocky-messages"
+              aria-live="polite"
+            >
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'items-end gap-2'}`}>
-                  {m.role === 'rocky' && <RockyCharacter className="h-7 w-7 shrink-0" />}
+                  {m.role === 'rocky' && <Portrait size={26} />}
                   <div
-                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                    className="max-w-[82%] px-3.5 py-2.5 text-[13px] leading-relaxed"
+                    style={
                       m.role === 'user'
-                        ? 'rounded-br-sm bg-gradient-to-b from-[#4FB6F5] to-[#1668B8] text-white shadow-sm'
-                        : 'rounded-bl-sm border border-white/90 bg-white/85 text-[#25384C] shadow-sm'
-                    }`}
+                        ? { background: 'var(--frost, #E8EBED)', color: 'var(--obsidian, #0B0C0E)' }
+                        : {
+                            background: 'rgba(232,235,237,0.05)',
+                            border: '1px solid var(--steel, #35383D)',
+                            color: 'var(--frost, #E8EBED)',
+                          }
+                    }
                   >
                     {m.text.replace(/\*\*/g, '')}
                     {m.role === 'rocky' && m.source && (
-                      <span className="mt-1 block font-mono text-[7.5px] tracking-[0.25em] text-[#9FB9CE]">
-                        {m.source === 'llm' ? 'LIVE AI' : 'DEMO MODE'}
+                      <span
+                        className="font-mono2 mt-1.5 block text-[8px] uppercase tracking-[0.26em]"
+                        style={{ color: 'var(--silver, #A2A7AD)', opacity: 0.75 }}
+                      >
+                        {m.source === 'llm' ? 'Live AI' : 'Demo mode'}
                       </span>
                     )}
                   </div>
                 </div>
               ))}
               {typing && (
-                <div className="flex items-end gap-2">
-                  <RockyCharacter className="h-7 w-7 shrink-0" />
-                  <div className="rounded-2xl rounded-bl-sm border border-white/90 bg-white/85 px-4 py-3 shadow-sm">
+                <div className="flex items-end gap-2" aria-label="Rocky is typing">
+                  <Portrait size={26} />
+                  <div
+                    className="px-4 py-3"
+                    style={{ background: 'rgba(232,235,237,0.05)', border: '1px solid var(--steel, #35383D)' }}
+                  >
                     <div className="flex gap-1.5">
                       {[0, 1, 2].map((d) => (
-                        <span key={d} className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#5FB8F2]" style={{ animationDelay: `${d * 0.2}s` }} />
+                        <span
+                          key={d}
+                          className="h-1.5 w-1.5 animate-pulse rounded-full"
+                          style={{ background: 'var(--ice, #B8D4E5)', animationDelay: `${d * 0.2}s` }}
+                        />
                       ))}
                     </div>
                   </div>
@@ -213,13 +327,15 @@ export default function RockyChat() {
 
             {/* suggestions */}
             {messages.length <= 1 && !typing && (
-              <div className="flex flex-wrap gap-1.5 px-4 pb-2" data-testid="rocky-suggestions">
+              <div className="flex flex-wrap gap-1.5 px-4 pb-3" data-testid="rocky-suggestions">
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
+                    type="button"
                     data-testid={`rocky-chip-${s.slice(0, 14).toLowerCase().replace(/[^a-z]+/g, '-')}`}
                     onClick={() => send(s)}
-                    className="rounded-full border border-[#A9CBE8] bg-white/75 px-3 py-1.5 text-[11px] font-medium text-[#33608A] transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-sm"
+                    className="font-mono2 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] transition-colors hover:border-[var(--ice,#B8D4E5)] hover:text-[var(--ice,#B8D4E5)]"
+                    style={{ border: '1px solid var(--steel, #35383D)', color: 'var(--silver, #A2A7AD)' }}
                   >
                     {s}
                   </button>
@@ -229,32 +345,42 @@ export default function RockyChat() {
 
             {/* input */}
             <form
-              className="flex items-center gap-2 border-t border-white/60 bg-white/40 p-3"
+              className="flex items-center gap-2 p-3"
+              style={{ borderTop: '1px solid var(--steel, #35383D)' }}
               onSubmit={(e) => {
                 e.preventDefault();
                 send(input);
               }}
             >
               <input
+                ref={inputRef}
                 data-testid="rocky-chat-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask Rocky something..."
+                placeholder="Ask Rocky something…"
                 aria-label="Ask Rocky"
-                className="flex-1 rounded-full border border-[#9CC8E8] bg-white/90 px-4 py-2.5 text-[13px] text-[#173A5E] shadow-inner outline-none placeholder:text-[#9FB9CE] focus:border-[#4FB6F5]"
+                className="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-[13px] outline-none placeholder:opacity-40 focus:border-[var(--ice,#B8D4E5)]"
+                style={{
+                  border: '1px solid var(--steel, #35383D)',
+                  color: 'var(--frost, #E8EBED)',
+                }}
               />
               <button
                 type="submit"
                 data-testid="rocky-chat-submit"
                 aria-label="Send message to Rocky"
                 disabled={typing || !input.trim()}
-                className="gloss-btn grid h-10 w-10 shrink-0 place-items-center text-white disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center transition-opacity disabled:opacity-35"
+                style={{ background: 'var(--frost, #E8EBED)', color: 'var(--obsidian, #0B0C0E)' }}
               >
                 <Send className="h-4 w-4" />
               </button>
             </form>
-            <p className="pb-2.5 text-center font-mono text-[7.5px] tracking-[0.25em] text-[#9FB9CE]">
-              ROCKY ONLY KNOWS WHAT HIMESH PUT IN HIS KNOWLEDGE BASE
+            <p
+              className="font-mono2 pb-2.5 text-center text-[8px] uppercase tracking-[0.26em]"
+              style={{ color: 'var(--silver, #A2A7AD)', opacity: 0.7 }}
+            >
+              Rocky only knows what Himesh put in his knowledge base
             </p>
           </motion.div>
         )}

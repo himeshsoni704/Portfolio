@@ -1,83 +1,111 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Brain, Camera, Clapperboard, Code2, Cpu, Atom } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 // ─────────────────────────────────────────────────────────────
-// WHAT I'M INTO — floating aero-glass panels. Interests, not
-// expertise claims. No skill bars, no percentages — ever.
+// INTERESTS — argued through actual work, not adjectives.
+// Every row points at evidence elsewhere on this page.
 // ─────────────────────────────────────────────────────────────
 
-const AREAS = [
-  { id: 'cs', icon: Code2, title: 'Computer Science', note: 'The toolkit. Languages, systems, and the craft of making software do what you imagined.' },
-  { id: 'ai-ml', icon: Brain, title: 'AI / Machine Learning', note: 'Models that see, read and decide — and the messy data that trains them.' },
-  { id: 'systems', icon: Cpu, title: 'Systems & Architecture', note: "What is a computer actually doing under all that abstraction? Always digging." },
-  { id: 'quantum', icon: Atom, title: 'Quantum Computing', note: "Qubits, interference, and algorithms that shouldn't work — but do." },
-  { id: 'photography', icon: Camera, title: 'Photography', note: 'Cameras, light and timing. The hobby that teaches patience.' },
-  { id: 'filmmaking', icon: Clapperboard, title: 'Filmmaking', note: 'DaVinci Resolve timelines, storyboards, and shots that never quite make the cut.' },
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
+
+function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+const ROWS = [
+  {
+    title: 'Quantum computing',
+    serif: 'noise, or Eve?',
+    body: 'Most of this comes from the QKD work. In a noisy quantum channel, can a model spot an eavesdropper, or is the error rate already telling us enough?',
+    evidence: 'QKD research · Founder, Qubits',
+  },
+  {
+    title: 'Computer vision',
+    serif: 'satellites and retinas',
+    body: 'I have worked on satellite land-cover segmentation and diabetic retinopathy grading. In both cases I care about what the model is actually using to decide.',
+    evidence: 'SegFormer-B0 · Retinal grading',
+  },
+  {
+    title: 'ML reliability',
+    serif: 'knowing when not to answer',
+    body: 'Two results pushed me here: a QBER-only baseline matching neural models, and blur badly hurting retinal grading. Sometimes the right answer is to say the input is not good enough.',
+    evidence: 'Degradation experiment · QBER baseline',
+  },
+  {
+    title: 'Systems & architecture',
+    serif: 'how it works underneath',
+    body: 'A local agent in the terminal and an indoor RF simulator. I like building the layer underneath, not just calling an API.',
+    evidence: 'terminalAi · Indoor RF Simulator',
+  },
+  {
+    title: 'Photography & film',
+    serif: 'light, timed',
+    body: 'Vice President of Reflexions, the Photography & Videography Club at BITS Dubai. I shoot photos and video outside coursework.',
+    evidence: 'VP, Reflexions · BITS Dubai',
+  },
 ];
 
 export default function Interests() {
-  const reduced = useReducedMotion();
   return (
     <section
-      id="into"
-      className="relative py-24 md:py-32"
-      style={{ background: 'linear-gradient(180deg, #CFE7F9 0%, #C2E0F6 55%, #A8D2EF 100%)' }}
+      id="interests"
       data-testid="interests-section"
+      className="relative overflow-hidden border-t border-[var(--steel)] bg-[var(--obsidian)] py-28 text-[var(--frost)] md:py-40"
+      style={{ fontFamily: "Inter, system-ui, sans-serif" }}
     >
-      {/* soft aero glow */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{ background: 'radial-gradient(800px 500px at 85% 20%, rgba(56,189,248,0.14), transparent 65%)' }}
-      />
-      <div className="relative mx-auto max-w-6xl px-6 md:px-10">
-        <p className="font-mono text-[10px] tracking-[0.35em] text-[#2E76B8]">WHAT I'M INTO</p>
-        <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-[#0E2A44] sm:text-4xl">
-          Six things I keep coming back to.
-        </h2>
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      <div className="relative mx-auto max-w-[1400px] px-6 md:px-12 lg:pl-16 lg:pr-28">
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">03 — INTERESTS</p>
+              <h2 className="font-grotesk mt-6 text-[clamp(2.6rem,7vw,5.5rem)] font-medium uppercase leading-[0.95] tracking-tight">
+                What I keep<br />
+                <span className="font-instrument normal-case italic tracking-normal text-[var(--ice)]">coming back to.</span>
+              </h2>
+            </div>
+            <p className="font-mono2 max-w-[260px] text-[9px] uppercase leading-relaxed tracking-[0.25em] text-[var(--silver)]">
+              Each row links back to work on this page. No skill percentages.
+            </p>
+          </div>
+        </Reveal>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {AREAS.map((a, i) => (
-            <motion.div
-              key={a.id}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55, delay: (i % 3) * 0.09 }}
-              className="h-full"
-            >
-              <motion.div
-                animate={reduced ? undefined : { y: [0, -7, 0] }}
-                transition={{ duration: 4.5 + i * 0.6, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}
-                className="h-full"
+        <div className="mt-20 border-t border-[var(--steel)]">
+          {ROWS.map((r, i) => (
+            <Reveal key={r.title} delay={i * 0.05}>
+              <div
+                data-testid={`interest-${i}`}
+                className="group grid gap-x-10 gap-y-3 border-b border-[var(--steel)] px-2 py-9 transition-colors duration-300 hover:bg-[var(--graphite)] md:grid-cols-12 md:px-5 md:py-11"
               >
-                <div
-                  data-testid={`interest-card-${a.id}`}
-                  className="aero-panel group flex h-full flex-col rounded-xl border border-white/70 p-1.5 shadow-[0_14px_38px_rgba(30,100,170,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(30,100,170,0.24)]"
-                >
-                  {/* mini titlebar */}
-                  <div className="flex items-center gap-1.5 px-2.5 pb-1.5 pt-1">
-                    <span className="h-2 w-2 rounded-full bg-[#F26D5C]/80" />
-                    <span className="h-2 w-2 rounded-full bg-[#F2C94C]/80" />
-                    <span className="h-2 w-2 rounded-full bg-[#5FC98E]/80" />
-                    <span className="ml-auto font-mono text-[7.5px] tracking-[0.25em] text-[#7FA5C4]">INTEREST_{String(i + 1).padStart(2, '0')}</span>
-                  </div>
-                  <div className="rounded-lg border border-[#E4F0FA] bg-gradient-to-b from-white/90 to-[#EDF6FD]/90 p-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#BFDFF5] bg-gradient-to-b from-[#D6ECFC] to-[#ABD6F6] text-[#1668B8] shadow-inner">
-                      <a.icon className="h-5 w-5" />
-                    </span>
-                    <h3 className="mt-4 text-[15.5px] font-bold text-[#173A5E]">{a.title}</h3>
-                    <p className="mt-2 text-[12.5px] leading-relaxed text-[#3D6285]">{a.note}</p>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
+                <span className="font-mono2 text-[11px] tracking-[0.3em] text-[var(--ice)] md:col-span-1">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="font-grotesk text-2xl font-medium leading-tight tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 md:col-span-4 md:text-[32px]">
+                  {r.title}
+                  <span className="font-instrument block text-[0.72em] italic tracking-normal text-[var(--silver)]">
+                    {r.serif}
+                  </span>
+                </h3>
+                <p className="max-w-xl text-[14px] leading-relaxed text-[var(--silver)] md:col-span-5">{r.body}</p>
+                <p className="font-mono2 text-[9px] uppercase leading-relaxed tracking-[0.25em] text-[var(--silver)] md:col-span-2 md:text-right">
+                  {r.evidence}
+                </p>
+              </div>
+            </Reveal>
           ))}
         </div>
-
-        <p className="mt-10 font-mono text-[8.5px] tracking-[0.25em] text-[#5B84A8]">
-          INTERESTS — NOT EXPERTISE CLAIMS. THE EXCITEMENT IS REAL; THE PERCENTAGES DON'T EXIST.
-        </p>
       </div>
     </section>
   );

@@ -1,155 +1,222 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import type { ReactNode } from 'react';
 import { PHOTOS, FILM } from '../data/photography';
-import { useAero } from '../win/AeroWindow';
-import { SectionHeading, MonoLabel } from '../win/ui';
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 
 // ─────────────────────────────────────────────────────────────
-// PHOTOGRAPHY & FILM — highly visual. Click a photo → a
-// Windows-Photo-Viewer × Aero glass window with prev/next and
-// fullscreen. Placeholders clearly marked until real photos.
+// PHOTOGRAPHY — asymmetric gallery + fullscreen lightbox.
+// No real photographs in the repo yet, so every slot renders
+// as an honestly-marked empty frame ("Your photo here").
+// No stock imagery is presented as Himesh's work. Fill a slot
+// in data/photography.ts and it appears here at its original
+// aspect ratio, lightbox included.
 // ─────────────────────────────────────────────────────────────
+
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
+
+function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// Asymmetric editorial placement: span + aspect + vertical offset.
+const LAYOUT = [
+  'md:col-span-7 aspect-[4/3]',
+  'md:col-span-5 aspect-[3/4] md:mt-24',
+  'md:col-span-5 aspect-[3/4]',
+  'md:col-span-7 aspect-[16/10] md:mt-24',
+  'md:col-span-6 aspect-[4/3]',
+  'md:col-span-6 aspect-[4/3] md:mt-16',
+];
+
+function EmptySlot({ index, caption }: { index: number; caption: string }) {
+  return (
+    <div
+      className="relative flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--graphite)]"
+      style={{
+        backgroundImage:
+          'repeating-linear-gradient(45deg, transparent 0 14px, rgba(162,167,173,0.05) 14px 15px)',
+      }}
+    >
+      <span aria-hidden className="font-grotesk text-5xl font-medium text-transparent" style={{ WebkitTextStroke: '1px var(--steel)' }}>
+        {String(index + 1).padStart(2, '0')}
+      </span>
+      <span className="font-mono2 text-[10px] uppercase tracking-[0.35em] text-[var(--silver)]">{caption}</span>
+      <span className="font-mono2 text-[8px] uppercase tracking-[0.3em] text-[var(--silver)] opacity-60">
+        Photo to be added
+      </span>
+    </div>
+  );
+}
 
 export default function Photography() {
-  const { open } = useAero();
+  const [open, setOpen] = useState<number | null>(null);
+  const reduced = useReducedMotion();
+  const hasPhotos = PHOTOS.some((p) => p.src);
 
-  const openViewer = (i: number) => {
-    open({
-      id: 'photo-viewer',
-      title: 'Windows Photo Viewer',
-      icon: 'viewer',
-      width: 780,
-      render: () => <PhotoViewerBody start={i} />,
-    });
-  };
+  const step = useCallback(
+    (d: number) => setOpen((v) => (v === null ? v : (v + d + PHOTOS.length) % PHOTOS.length)),
+    [],
+  );
+
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(null);
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, step]);
 
   return (
     <section
       id="photography"
-      className="relative py-24 md:py-32"
-      style={{ background: 'linear-gradient(180deg, #DCEEFB 0%, #F2FAFF 50%, #E3F1FC 100%)' }}
       data-testid="photography-section"
+      className="relative overflow-hidden border-t border-[var(--steel)] bg-[var(--obsidian)] py-28 text-[var(--frost)] md:py-40"
+      style={{ fontFamily: "Inter, system-ui, sans-serif" }}
     >
-      <div className="mx-auto max-w-6xl px-6 md:px-10">
-        <SectionHeading
-          index="05"
-          label="PHOTOGRAPHY & FILM"
-          title="The visual half."
-          subtitle="I'm interested in photography, filmmaking and experimenting with cameras — mostly through the Reflexions Photography & Videography Club at BITS Dubai. Frames below are placeholders until my real photographs land here."
-        />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      <div className="relative mx-auto max-w-[1400px] px-6 md:px-12 lg:pl-16 lg:pr-28">
+        <Reveal>
+          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">04 — PHOTOGRAPHY &amp; FILM</p>
+          <h2 className="font-grotesk mt-6 text-[clamp(2.6rem,7vw,5.5rem)] font-medium uppercase leading-[0.95] tracking-tight">
+            The visual<br />
+            <span className="font-instrument normal-case italic tracking-normal text-[var(--ice)]">half.</span>
+          </h2>
+          <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[var(--silver)]">{FILM.intro}</p>
+          {!hasPhotos && (
+            <p className="font-mono2 mt-5 text-[9px] uppercase leading-relaxed tracking-[0.28em] text-[var(--ice)]">
+              Photos to be added. No stock photos here.
+            </p>
+          )}
+        </Reveal>
 
-        <MonoLabel>GALLERY · CLICK FOR THE PHOTO VIEWER</MonoLabel>
-        <div className="mt-4 columns-2 gap-4 md:columns-3 [&>*]:mb-4" data-testid="photography-grid">
+        <div className="mt-20 grid gap-5 md:grid-cols-12 md:gap-7" data-testid="photography-grid">
           {PHOTOS.map((p, i) => (
-            <button
-              key={p.src}
-              data-testid={`photo-thumb-${i}`}
-              onClick={() => openViewer(i)}
-              className="group relative block w-full overflow-hidden rounded-2xl border border-white/80 shadow-[0_12px_30px_rgba(30,100,170,0.12)]"
-              aria-label={`Open photo ${i + 1} in the photo viewer`}
-            >
-              <img
-                src={p.src}
-                alt={p.alt}
-                loading={i < 4 ? 'eager' : 'lazy'}
-                className="w-full transition-transform duration-700 group-hover:scale-[1.04]"
-              />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A2C4E]/70 to-transparent px-3 pb-2.5 pt-10 text-left font-mono text-[8.5px] tracking-[0.2em] text-white/90">
-                {p.caption}
-              </span>
-            </button>
+            <Reveal key={p.caption} delay={(i % 2) * 0.08} className={LAYOUT[i % LAYOUT.length]}>
+              <button
+                type="button"
+                onClick={() => setOpen(i)}
+                data-testid={`photo-slot-${i}`}
+                aria-label={p.src ? `Open photograph: ${p.caption}` : `Empty photo slot ${i + 1}`}
+                className="group block h-full w-full overflow-hidden border border-[var(--steel)] text-left transition-colors hover:border-[var(--ice)]"
+              >
+                {p.src ? (
+                  <span className="relative block h-full w-full">
+                    <img
+                      src={p.src}
+                      alt={p.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                    <span className="font-mono2 absolute bottom-0 left-0 bg-[var(--obsidian)]/80 px-3 py-2 text-[9px] uppercase tracking-[0.28em] text-[var(--frost)]">
+                      {p.caption}
+                    </span>
+                  </span>
+                ) : (
+                  <EmptySlot index={i} caption={p.caption} />
+                )}
+              </button>
+            </Reveal>
           ))}
         </div>
 
-        {/* film */}
-        <div className="mt-16 rounded-3xl border border-white/80 bg-white/60 p-6 shadow-[0_18px_50px_rgba(30,100,170,0.10)] backdrop-blur md:p-8" data-testid="film-block">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-2xl font-bold tracking-tight text-[#122B45]">Film</h3>
-            <MonoLabel>FILMMAKING · CINEMATOGRAPHY · EXPERIMENTS</MonoLabel>
+        <Reveal className="mt-20">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--steel)] pt-7">
+            <p className="font-mono2 text-[9px] uppercase tracking-[0.3em] text-[var(--silver)]">
+              Film — {FILM.video ? 'now showing' : 'poster & stills reserved, no film uploaded yet'}
+            </p>
+            <p className="font-mono2 text-[9px] uppercase tracking-[0.3em] text-[var(--silver)]">
+              {FILM.gear.join(' · ')}
+            </p>
           </div>
-          <p className="mt-4 max-w-2xl text-[13.5px] leading-relaxed text-[#3D6285]">{FILM.intro}</p>
+        </Reveal>
+      </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-[220px_1fr]">
-            <div className="relative overflow-hidden rounded-2xl border border-white/80 shadow-sm">
-              <img src={FILM.poster.src} alt={FILM.poster.alt} className="w-full" loading="lazy" />
-              <span className="absolute left-2.5 top-2.5 rounded-full bg-[#0A2C4E]/80 px-2.5 py-1 font-mono text-[8.5px] tracking-[0.2em] text-amber-300">
-                {FILM.poster.caption}
-              </span>
-            </div>
-            <div className="flex flex-col gap-4">
+      {/* Fullscreen lightbox */}
+      <AnimatePresence>
+        {open !== null && (
+          <motion.div
+            data-testid="photo-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={PHOTOS[open].caption}
+            className="fixed inset-0 z-[300] flex flex-col bg-[var(--obsidian)]/97"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.25 }}
+            onClick={() => setOpen(null)}
+          >
+            <div className="flex items-center justify-between px-6 py-5 md:px-12">
+              <p className="font-mono2 text-[10px] uppercase tracking-[0.35em] text-[var(--silver)]">
+                {PHOTOS[open].caption} · {open + 1}/{PHOTOS.length}
+              </p>
               <button
-                data-testid="film-video-placeholder"
-                onClick={() => toast('No video yet — [ADD VIDEO] placeholder.')}
-                className="group relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl border border-[#9CC8E8] bg-gradient-to-b from-[#173A5E] to-[#0A2C4E]"
+                type="button"
+                onClick={() => setOpen(null)}
+                aria-label="Close lightbox"
+                className="font-mono2 border border-[var(--steel)] px-4 py-2 text-[10px] uppercase tracking-[0.3em] text-[var(--frost)] transition-colors hover:border-[var(--ice)] hover:text-[var(--ice)]"
               >
-                <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-white/70 bg-gradient-to-b from-[#F59E0B] to-[#B45309] shadow-lg transition-transform group-hover:scale-110">
-                  <span className="ml-1 h-0 w-0 border-y-8 border-l-[14px] border-y-transparent border-l-white" />
-                </span>
-                <span className="absolute bottom-3 left-3 font-mono text-[9px] tracking-[0.22em] text-white/80">
-                  [ADD VIDEO]
-                </span>
+                Close ✕
               </button>
-              <div className="grid grid-cols-2 gap-3">
-                {FILM.bts.map((b) => (
-                  <div key={b.src} className="relative overflow-hidden rounded-xl border border-white/80 shadow-sm">
-                    <img src={b.src} alt={b.alt} className="aspect-video w-full object-cover" loading="lazy" />
-                    <span className="absolute left-2 top-2 rounded-full bg-[#0A2C4E]/80 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-white/90">
-                      {b.caption}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {FILM.gear.map((g) => (
-                  <span key={g} className="rounded-full border border-[#A9CBE8] bg-white/70 px-3 py-1 text-[11px] font-medium text-[#33608A]">
-                    {g}
-                  </span>
-                ))}
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
+            <div className="flex min-h-0 flex-1 items-center justify-center px-6 pb-4 md:px-24" onClick={(e) => e.stopPropagation()}>
+              {PHOTOS[open].src ? (
+                <img
+                  src={PHOTOS[open].src}
+                  alt={PHOTOS[open].alt}
+                  className="max-h-full w-auto max-w-full border border-[var(--steel)] object-contain"
+                />
+              ) : (
+                <div className="aspect-[4/3] max-h-full w-full max-w-3xl border border-[var(--steel)]">
+                  <EmptySlot index={open} caption={PHOTOS[open].caption} />
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-between px-6 pb-7 md:px-12" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Previous photo"
+                className="font-mono2 border border-[var(--steel)] px-4 py-2 text-[10px] uppercase tracking-[0.3em] text-[var(--frost)] transition-colors hover:border-[var(--ice)] hover:text-[var(--ice)]"
+              >
+                ← Prev
+              </button>
+              {!PHOTOS[open].src && (
+                <p className="font-mono2 hidden text-center text-[8.5px] uppercase leading-relaxed tracking-[0.28em] text-[var(--silver)] sm:block">
+                  Drop a file in public/photos and set its src in data/photography.ts
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label="Next photo"
+                className="font-mono2 border border-[var(--steel)] px-4 py-2 text-[10px] uppercase tracking-[0.3em] text-[var(--frost)] transition-colors hover:border-[var(--ice)] hover:text-[var(--ice)]"
+              >
+                Next →
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
-  );
-}
-
-function PhotoViewerBody({ start }: { start: number }) {
-  const [i, setI] = useState(start);
-  const [full, setFull] = useState(false);
-  const step = (d: number) => setI((v) => (v + d + PHOTOS.length) % PHOTOS.length);
-
-  return (
-    <div className={full ? 'fixed inset-0 z-[210] bg-[#04121E]/95 p-6' : ''} data-testid="photo-viewer-body">
-      <div className={full ? 'grid h-full place-items-center' : 'p-4'}>
-        <figure className="mx-auto max-w-full text-center">
-          <img
-            src={PHOTOS[i].src}
-            alt={PHOTOS[i].alt}
-            className={`mx-auto w-auto rounded-lg border border-white/50 shadow-2xl ${full ? 'max-h-[82vh]' : 'max-h-[54vh]'}`}
-          />
-          <figcaption className="mt-2.5 font-mono text-[9px] tracking-[0.22em] text-[#5B84A8]">
-            {PHOTOS[i].caption} · {i + 1}/{PHOTOS.length}
-          </figcaption>
-        </figure>
-        <div className="mt-4 flex items-center justify-center gap-3">
-          <button data-testid="viewer-prev" onClick={() => step(-1)} aria-label="Previous photo" className="viewer-btn">
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button data-testid="viewer-fullscreen" onClick={() => setFull((f) => !f)} aria-label="Toggle fullscreen" className="viewer-btn">
-            <Maximize2 className="h-4 w-4" />
-          </button>
-          <button data-testid="viewer-next" onClick={() => step(1)} aria-label="Next photo" className="viewer-btn">
-            <ChevronRight className="h-4 w-4" />
-          </button>
-          {full && (
-            <button data-testid="viewer-exit-fullscreen" onClick={() => setFull(false)} aria-label="Exit fullscreen" className="viewer-btn">
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }

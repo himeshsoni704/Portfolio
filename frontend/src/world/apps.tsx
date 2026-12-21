@@ -20,7 +20,7 @@ export function TimelineApp() {
   return (
     <div className="p-6" data-testid="app-timeline">
       <MonoLabel>HIMESH TIMELINE</MonoLabel>
-      <h2 className="mt-2 text-[19px] font-bold tracking-tight text-[#173A5E]">My Journey</h2>
+      <h2 className="mt-2 text-[19px] font-bold tracking-tight text-[#173A5E]">Timeline</h2>
 
       {/* horizontal slider */}
       <div className="relative mt-8 px-2">
@@ -103,7 +103,7 @@ export function SkillsApp() {
             </span>
           ))}
         </div>
-        <p className="mt-6 font-mono text-[8.5px] tracking-[0.22em] text-[#9FB9CE]">NO PERCENTAGES — PROFICIENCY IS EARNED, NOT DECLARED</p>
+        <p className="mt-6 font-mono text-[8.5px] tracking-[0.22em] text-[#9FB9CE]">NO SKILL PERCENTAGES</p>
       </div>
     </div>
   );
@@ -141,7 +141,7 @@ export function SettingsApp() {
             testid="settings-day"
             icon={<Sun className="h-5 w-5" />}
             title="Day"
-            note="Frutiger Aero — bright skies, glass and sunlight"
+            note="Bright Aero desktop"
           />
           <ModeCard
             active={mgr.night}
@@ -149,7 +149,7 @@ export function SettingsApp() {
             testid="settings-night"
             icon={<Moon className="h-5 w-5" />}
             title="Night"
-            note="Vista at night — moonlit glass, darker Aero"
+            note="Darker Aero desktop"
           />
         </div>
       </div>
@@ -241,7 +241,7 @@ export function ResumeApp() {
           <h2 className="text-[22px] font-bold tracking-tight text-[#173A5E]">Himesh Soni</h2>
           <p className="mt-0.5 text-[12px] text-[#4E7BA3]">3rd-year Computer Science student · BITS Pilani Dubai Campus · {SITE.location}</p>
         </div>
-        <MonoLabel>LIVE RESUME — REAL DATA ONLY</MonoLabel>
+        <MonoLabel>CV — FROM SITE DATA</MonoLabel>
       </div>
 
       <div className="mt-5">
@@ -292,7 +292,7 @@ export function ResumeApp() {
       </div>
 
       <p className="mt-6 border-t border-[#D3E4F4] pt-3 font-mono text-[8.5px] tracking-[0.22em] text-[#7FA5C4]">
-        [ADD RESUME PDF] — THE EXPORTED FILE LANDS HERE. EVERYTHING ABOVE IS REAL SITE DATA.
+        CV PDF TO BE ADDED. THE DETAILS ABOVE COME FROM THIS SITE.
       </p>
     </div>
   );
@@ -313,8 +313,8 @@ export function ContactApp() {
   return (
     <div className="p-6" data-testid="app-contact">
       <MonoLabel>CONTACT</MonoLabel>
-      <h2 className="mt-2 text-[19px] font-bold text-[#173A5E]">Let's connect.</h2>
-      <p className="mt-1 text-[12.5px] text-[#4E7BA3]">The real links — nothing hidden, nothing fake.</p>
+      <h2 className="mt-2 text-[19px] font-bold text-[#173A5E]">Contact</h2>
+      <p className="mt-1 text-[12.5px] text-[#4E7BA3]">Email and profiles.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {links.map((l) => (
           <a
@@ -336,7 +336,7 @@ export function ContactApp() {
         ))}
       </div>
       <p className="mt-6 font-mono text-[8.5px] tracking-[0.25em] text-[#7FA5C4]">
-        ROCKY KNOWS ALL OF THIS TOO — ASK HIM ANYTHING ABOUT HIMESH.
+        ROCKY CAN ANSWER QUESTIONS ABOUT THIS TOO.
       </p>
     </div>
   );

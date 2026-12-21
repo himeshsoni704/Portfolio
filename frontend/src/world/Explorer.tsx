@@ -19,16 +19,9 @@ import { ResumeApp, ContactApp } from './apps';
 // open, win7-style details pane.
 // ─────────────────────────────────────────────────────────────
 
-// win7-style manila folder icon (original SVG)
-function WinFolder({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 40" className={className} aria-hidden="true">
-      <path d="M2 6c0-1.7 1.3-3 3-3h12l4 5h22c1.7 0 3 1.3 3 3v4H2V6z" fill="#E0A93E" />
-      <path d="M3.2 12h41.6c1.8 0 3.1 1.6 2.9 3.3l-2 16.5c-.2 1.6-1.5 2.7-3.1 2.7H5.4c-1.6 0-2.9-1.1-3.1-2.7l-2-16.5C.1 13.6 1.4 12 3.2 12z" fill="#F7CE68" />
-      <path d="M4 13.5h40l-.8 3.4H4.8z" fill="rgba(255,255,255,0.5)" />
-    </svg>
-  );
-}
+// Folder glyphs are distinct per folder type, from the KDE Oxygen
+// set (LGPL-3.0-or-later; see public/icons/oxygen/CREDITS.md),
+// mapped in win/icons.tsx. Invented glyphs there: rocky/pixelator/bottle only.
 
 // real, data-backed detail note (no fabricated sizes/dates)
 function detailNote(n: FSNode): string {
@@ -46,7 +39,10 @@ function detailNote(n: FSNode): string {
 type View = 'icons' | 'details' | 'thumbs';
 
 export default function Explorer({ startNodeId }: { startNodeId: string }) {
-  const mgr = useWinMgr();
+  const mgrRaw = useWinMgr();
+  // Window body night mode is an invert filter; render Explorer in day
+  // palette so inversion yields readable night colours (no double-dark).
+  const mgr = { ...mgrRaw, night: false };
   const [stack, setStack] = useState<string[]>([startNodeId]);
   const [idx, setIdx] = useState(0);
   const [view, setView] = useState<View>(startNodeId === 'pictures' ? 'thumbs' : 'icons');
@@ -70,8 +66,8 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
     if (n.type === 'folder') return navigate(n.id);
     if (n.type === 'app')
       return n.appId === 'resume'
-        ? mgr.open({ id: 'resume', title: 'Resume — Himesh Soni', icon: 'file', w: 680, h: 600, render: () => <ResumeApp /> })
-        : mgr.open({ id: 'contact-app', title: 'Contact', icon: 'about', w: 620, h: 560, render: () => <ContactApp /> });
+        ? mgr.open({ id: 'resume', title: 'CV — Himesh Soni', icon: 'resume', w: 680, h: 600, render: () => <ResumeApp /> })
+        : mgr.open({ id: 'contact-app', title: 'Contact', icon: 'contact', w: 620, h: 560, render: () => <ContactApp /> });
     if (n.type === 'project') {
       const p = PROJECTS.find((x) => x.id === n.projectId)!;
       return mgr.open({
@@ -97,17 +93,31 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
     if (n.type === 'image') {
       const imgs = imagesOf(node);
       const start = Math.max(imgs.findIndex((x) => x.id === n.id), 0);
-      return mgr.open({ id: 'photo-viewer', title: 'Windows Photo Viewer', icon: 'viewer', w: 820, h: 620, render: () => <PhotoViewerApp images={imgs} startIdx={start} /> });
+      return mgr.open({ id: 'photo-viewer', title: 'Windows Photo Viewer', icon: 'pictures', w: 820, h: 620, render: () => <PhotoViewerApp images={imgs} startIdx={start} /> });
     }
   };
 
+  const FOLDER_ICONS: Record<string, Parameters<typeof AppIcon>[0]['name']> = {
+    computer: 'computer',
+    built: 'folder-development',
+    investigating: 'research',
+    experiments: 'experiments',
+    pictures: 'pictures',
+    photography: 'pictures',
+    film: 'folder-video',
+    music: 'music',
+    'ai-ml': 'folder-activities',
+    software: 'folder-development',
+    'hardware-simulation': 'engineering',
+    creative: 'graphics',
+  };
   const iconFor = (n: FSNode) =>
     n.type === 'folder'
-      ? 'folder'
+      ? (FOLDER_ICONS[n.id] ?? 'folder')
       : n.appId === 'contact'
-        ? 'about'
+        ? 'contact'
         : n.appId === 'resume'
-          ? 'file'
+          ? 'resume'
           : n.kind === 'Application'
             ? 'pixelator'
             : n.type === 'research'
@@ -117,13 +127,13 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
                 : n.kind === 'Simulation'
                   ? 'bottle'
                   : n.type === 'image'
-                    ? 'viewer'
-                    : 'file';
+                    ? 'pictures'
+                    : 'document';
 
   return (
-    <div className="flex h-full flex-col" data-testid={`explorer-${startNodeId}`}>
+    <div className="aero-explorer flex h-full flex-col" data-testid={`explorer-${startNodeId}`}>
       {/* nav bar */}
-      <div className={`flex items-center gap-1.5 border-b px-2.5 py-2 ${mgr.night ? 'border-[#67C3EA]/20 bg-[#0E2238]/70' : 'border-[#CFE3F4] bg-gradient-to-b from-[#F0F7FE] to-[#DDEDFB]'}`}>
+      <div className="aero-explorer-nav flex items-center gap-1.5 px-2.5 py-2">
         <NavBtn label="Back" testid={`explorer-back-${startNodeId}`} disabled={idx === 0} onClick={() => setIdx(idx - 1)} night={mgr.night}>
           <ArrowLeft className="h-4 w-4" />
         </NavBtn>
@@ -142,17 +152,26 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
         >
           <ArrowUp className="h-4 w-4" />
         </NavBtn>
-        <div className={`ml-2 flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 ${mgr.night ? 'border-[#67C3EA]/25 bg-[#0A1B2E]/80 text-[#D8EAF8]' : 'border-[#B7D5EC] bg-white/90 text-[#173A5E]'}`}>
-          <AppIcon name="folder" className="h-4 w-4" />
-          <span className="truncate text-[12px] font-medium">{node.name}</span>
-          {path.length > 2 && (
-            <span className={`hidden truncate font-mono text-[9px] sm:block ${mgr.night ? 'text-[#6E93B5]' : 'text-[#7FA5C4]'}`}>
-              {path.slice(1, -1).map((n) => n.name).join(' › ')}
-            </span>
-          )}
+        <div className={`aero-addressbar ml-2 flex h-8 min-w-0 flex-1 items-center gap-1.5 px-2.5 ${mgr.night ? 'text-[#D8EAF8]' : 'text-[#173A5E]'}`}>
+          <AppIcon name={iconFor(node)} className="h-4 w-4 shrink-0" />
+          <span className="flex min-w-0 items-center gap-0.5 truncate text-[12px]">
+            {path.map((seg, i) => (
+              <span key={seg.id} className="flex shrink-0 items-center gap-0.5">
+                {i > 0 && <span className="opacity-45">›</span>}
+                <button
+                  type="button"
+                  data-testid={`explorer-crumb-${seg.id}`}
+                  onClick={() => seg.id !== node.id && navigate(seg.id)}
+                  className={`rounded px-1 py-0.5 hover:bg-[#D6ECFC] hover:text-[#0E4E86] ${i === path.length - 1 ? 'font-semibold' : 'font-medium opacity-80'}`}
+                >
+                  {seg.name}
+                </button>
+              </span>
+            ))}
+          </span>
         </div>
         {/* search — win7 style, filters the current folder live */}
-        <div className={`flex h-8 w-24 shrink-0 items-center gap-1.5 rounded-md border px-2 sm:w-36 ${mgr.night ? 'border-[#67C3EA]/25 bg-[#0A1B2E]/80' : 'border-[#B7D5EC] bg-white/90'}`}>
+        <div className="aero-addressbar flex h-8 w-24 shrink-0 items-center gap-1.5 px-2 sm:w-36">
           <Search className={`h-3.5 w-3.5 shrink-0 ${mgr.night ? 'text-[#6E93B5]' : 'text-[#7FA5C4]'}`} />
           <input
             data-testid={`explorer-search-${startNodeId}`}
@@ -176,6 +195,52 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
         </div>
       </div>
 
+      {/* command bar */}
+      <div className={`aero-commandbar flex items-center gap-4 px-3.5 py-1.5 text-[11.5px] font-medium ${mgr.night ? 'text-[#BBDFF7]' : 'text-[#1E5B96]'}`}>
+        <span>{node.name}</span>
+        <span className="opacity-60">{items.length} item{items.length === 1 ? '' : 's'}</span>
+        <span className="ml-auto hidden capitalize opacity-60 sm:inline">{view} view</span>
+      </div>
+
+      <div className="flex min-h-0 flex-1">
+        {/* Vista navigation pane — Favorite Links */}
+        <aside className="aero-navpane hidden w-[168px] shrink-0 flex-col gap-0.5 overflow-y-auto p-2.5 sm:flex" data-testid={`explorer-navpane-${startNodeId}`}>
+          <p className={`px-1.5 pb-1.5 text-[11px] font-bold ${mgr.night ? 'text-[#9FDBFA]' : 'text-[#1668B8]'}`}>Favorite Links</p>
+          {([
+            ['computer', 'Computer', 'computer'],
+            ['built', 'Projects', 'folder-development'],
+            ['investigating', 'Research', 'research'],
+            ['experiments', 'Experiments', 'experiments'],
+            ['pictures', 'Pictures', 'pictures'],
+            ['music', 'Music', 'music'],
+          ] as const).map(([id, label, icon]) => (
+            <button
+              key={id}
+              type="button"
+              data-testid={`explorer-nav-${id}`}
+              onClick={() => navigate(id)}
+              className={`aero-navpane-item flex items-center gap-2 px-2 py-1.5 text-left text-[12px] font-medium ${
+                stack[idx] === id ? 'is-current' : ''
+              } ${mgr.night ? 'text-[#D8EAF8]' : 'text-[#234E78]'}`}
+            >
+              <AppIcon name={icon} className="h-5 w-5 shrink-0" />
+              <span className="truncate">{label}</span>
+            </button>
+          ))}
+          <p className={`mt-auto px-1.5 pt-3 font-mono text-[8px] tracking-[0.18em] ${mgr.night ? 'text-[#6E93B5]' : 'text-[#7FA5C4]'}`}>
+            HIMESH OS · AERO
+          </p>
+          <a
+            href={`${process.env.PUBLIC_URL || ''}/icons/oxygen/CREDITS.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-1.5 pt-1 text-[9px] font-medium text-[#7FA5C4] underline-offset-2 hover:underline"
+          >
+            Icons: KDE Oxygen (LGPL)
+          </a>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
       {/* items */}
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {items.length === 0 && (
@@ -206,20 +271,10 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
                   else setSelected(n.id);
                 }}
                 onDoubleClick={() => openNode(n)}
-                className={`group flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition-all ${
-                  selected === n.id
-                    ? mgr.night
-                      ? 'border-[#67C3EA]/60 bg-[#67C3EA]/15'
-                      : 'border-[#5FB8F2] bg-[#D6ECFC]/90'
-                    : mgr.night
-                      ? 'border-transparent hover:border-[#67C3EA]/30 hover:bg-white/5'
-                      : 'border-transparent hover:border-[#B7D5EC] hover:bg-white/60'
-                }`}
+                className={`aero-folder-item group flex flex-col items-center gap-1.5 p-3 text-center ${selected === n.id ? 'is-selected' : ''}`}
               >
                 {n.type === 'image' && n.src ? (
                   <img src={n.src} alt={n.alt} loading="lazy" className={`w-full rounded-md object-cover shadow-sm ${view === 'thumbs' ? 'aspect-[4/3]' : 'aspect-square'}`} />
-                ) : iconFor(n) === 'folder' ? (
-                  <WinFolder className={`${view === 'thumbs' ? 'h-20 w-24' : 'h-14 w-16'} drop-shadow-sm`} />
                 ) : (
                   <AppIcon name={iconFor(n)} className={view === 'thumbs' ? 'h-20 w-20' : 'h-14 w-14'} />
                 )}
@@ -250,7 +305,7 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
                   >
                     <td className={`px-3 py-2 font-medium ${mgr.night ? 'text-[#D8EAF8]' : 'text-[#25384C]'}`}>
                       <span className="flex items-center gap-2">
-                        {iconFor(n) === 'folder' ? <WinFolder className="h-5 w-6" /> : <AppIcon name={iconFor(n)} className="h-5 w-5" />}
+                        <AppIcon name={iconFor(n)} className="h-5 w-5" />
                         {n.name}
                       </span>
                     </td>
@@ -265,15 +320,13 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
 
       {/* details pane — win7 style, real data only */}
       <div
-        className={`shrink-0 border-t px-3 py-2 ${mgr.night ? 'border-[#67C3EA]/20 bg-[#0A1B2E]/70' : 'border-[#CFE3F4] bg-[#F5FAFE]/90'}`}
+        className="aero-details-pane shrink-0 px-3 py-2"
         data-testid={`explorer-details-pane-${startNodeId}`}
       >
         {sel ? (
           <div className="flex items-center gap-3">
             {sel.type === 'image' && sel.src ? (
               <img src={sel.src} alt="" className="h-10 w-10 rounded-md object-cover" />
-            ) : iconFor(sel) === 'folder' ? (
-              <WinFolder className="h-10 w-12" />
             ) : (
               <AppIcon name={iconFor(sel)} className="h-10 w-10" />
             )}
@@ -293,26 +346,24 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
       </div>
 
       {/* status bar */}
-      <div className={`flex items-center justify-between border-t px-3 py-1.5 font-mono text-[9px] tracking-[0.2em] ${mgr.night ? 'border-[#67C3EA]/20 text-[#6E93B5]' : 'border-[#CFE3F4] text-[#7FA5C4]'}`}>
+      <div className="aero-statusbar flex items-center justify-between px-3 py-1.5 font-mono text-[9px] tracking-[0.2em]">
         <span>{items.length} ITEM{items.length === 1 ? '' : 'S'}{q.trim() ? ' (FILTERED)' : ''}</span>
         <span>DOUBLE-CLICK TO OPEN</span>
+      </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function NavBtn({ children, label, testid, disabled, onClick, night }: { children: React.ReactNode; label: string; testid: string; disabled?: boolean; onClick: () => void; night: boolean }) {
+function NavBtn({ children, label, testid, disabled, onClick }: { children: React.ReactNode; label: string; testid: string; disabled?: boolean; onClick: () => void; night: boolean }) {
   return (
     <button
       data-testid={testid}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all active:scale-90 disabled:opacity-35 ${
-        night
-          ? 'border-[#67C3EA]/25 bg-[#16304F]/80 text-[#BBDFF7] hover:bg-[#22436B]'
-          : 'border-[#9CC4E4] bg-gradient-to-b from-[#F2FAFF] to-[#C4E0F6] text-[#1B5E9E] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_3px_rgba(20,80,140,0.3)] hover:from-white hover:to-white'
-      }`}
+      className="aero-nav-btn grid h-9 w-9 shrink-0 place-items-center active:scale-90"
     >
       {children}
     </button>
@@ -341,10 +392,118 @@ function ViewBtn({ children, active, onClick, label, night }: { children: React.
 // WORLD 2 APPLICATIONS
 // ─────────────────────────────────────────────────────────────
 
+export function ProjectDetailVista({ projectId }: { projectId: string }) {
+  const mgr = useWinMgr();
+  const p = PROJECTS.find((x) => x.id === projectId);
+  if (!p) return <div className="p-6 text-[13px] text-[#5B84A8]">File not found.</div>;
+  const idx = PROJECTS.findIndex((x) => x.id === p.id);
+  const next = PROJECTS[(idx + 1) % PROJECTS.length];
+  const openNext = () =>
+    mgr.open({
+      id: `project-detail-${next.id}`,
+      title: `${next.title} — Details`,
+      icon: next.special === 'pixelator' ? 'pixelator' : 'file',
+      w: 760,
+      h: 620,
+      render: () => <ProjectDetailVista projectId={next.id} />,
+    });
+  return (
+    <div className="h-full overflow-y-auto bg-white/85 p-6 text-[#25384C]" data-testid={`vista-project-detail-${p.id}`}>
+      <div className="mx-auto max-w-[65ch]">
+        <div className="flex items-start gap-4">
+          <AppIcon name={p.special === 'pixelator' ? 'pixelator' : 'file'} className="h-16 w-16 shrink-0" />
+          <div className="min-w-0">
+            <MonoLabel>{p.category.toUpperCase()}</MonoLabel>
+            <h2 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#173A5E]">{p.title}</h2>
+            <p className="mt-2 text-[14px] leading-[1.6] text-[#4E7BA3]">{p.summary ?? p.description}</p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <StatusBadge status={p.status} />
+          {p.special === 'pixelator' && (
+            <button
+              data-testid="vista-open-pixelator"
+              onClick={() => mgr.open({ id: 'pixelator-app', title: 'Pixelator', icon: 'pixelator', w: 760, h: 640, render: () => <PixelatorApp /> })}
+              className="gloss-btn min-h-[44px] px-5 py-2 text-[12px] font-medium text-white"
+            >
+              Open Pixelator
+            </button>
+          )}
+          {p.github && (
+            <a href={p.github} target="_blank" rel="noopener noreferrer" data-testid={`vista-github-${p.id}`} className="inline-flex min-h-[44px] items-center rounded-full border border-[#9CC8E8] bg-white/80 px-5 py-2 text-[12px] font-medium text-[#173A5E] hover:bg-white">
+              Code on GitHub ↗
+            </a>
+          )}
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 text-[12.5px] leading-[1.6]">
+          {[
+            ['Status', p.status],
+            ['Area', p.category],
+            ['Main challenge', p.challenge ?? '—'],
+            ['Outcome so far', p.outcome ?? '—'],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-xl border border-[#CFE3F4] bg-[#F0F7FE] p-3">
+              <MonoLabel>{k.toUpperCase()}</MonoLabel>
+              <p className="mt-1 text-[#2E5A82]">{v}</p>
+            </div>
+          ))}
+        </div>
+
+        <section className="mt-7 space-y-4 text-[14px] leading-[1.6] text-[#3D6285]">
+          <p><strong className="text-[#173A5E]">What it is.</strong> {p.description}</p>
+          {p.challenge && <p><strong className="text-[#173A5E]">Why I built it.</strong> {p.challenge}</p>}
+          {(p.how ?? []).length > 0 && (
+            <div>
+              <strong className="text-[#173A5E]">How it works.</strong>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                {(p.how ?? []).map((step) => <li key={step}>{step}</li>)}
+              </ol>
+            </div>
+          )}
+          <p><strong className="text-[#173A5E]">Honest status.</strong> {p.outcome ?? p.description}</p>
+          {p.limitation && <p className="border-l-2 border-[#5FB8F2] pl-4">{p.limitation}</p>}
+        </section>
+
+        {p.technologies.length > 0 && (
+          <div className="mt-6">
+            <MonoLabel>{p.status === 'ONGOING' ? 'TOPICS' : 'TECHNOLOGIES'}</MonoLabel>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {p.technologies.map((t) => <Chip key={t}>{t}</Chip>)}
+            </div>
+          </div>
+        )}
+
+        <button
+          data-testid="vista-next-project"
+          onClick={openNext}
+          className="mt-8 flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#9CC8E8] bg-[#F0F7FE] px-5 py-4 text-left hover:bg-white"
+        >
+          <span>
+            <span className="block font-mono text-[9px] tracking-[0.25em] text-[#7FA5C4]">NEXT PROJECT</span>
+            <span className="mt-1 block text-[16px] font-bold text-[#173A5E]">{next.title}</span>
+          </span>
+          <span aria-hidden="true" className="text-[#1668B8]">→</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ProjectFileApp({ projectId }: { projectId: string }) {
   const mgr = useWinMgr();
   const p = PROJECTS.find((x) => x.id === projectId);
   if (!p) return <div className="p-6 text-[13px] text-[#5B84A8]">File not found.</div>;
+  const openDetail = () =>
+    mgr.open({
+      id: `project-detail-${p.id}`,
+      title: `${p.title} — Details`,
+      icon: p.special === 'pixelator' ? 'pixelator' : 'file',
+      w: 760,
+      h: 620,
+      render: () => <ProjectDetailVista projectId={p.id} />,
+    });
   return (
     <div className="p-6" data-testid="app-project-file">
       <div className="flex items-start gap-4">
@@ -371,25 +530,19 @@ export function ProjectFileApp({ projectId }: { projectId: string }) {
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#D3E4F4] pt-4">
         <button
           data-testid={`open-project-${p.id}`}
-          onClick={() =>
-            p.special === 'pixelator'
-              ? mgr.open({ id: 'pixelator-app', title: 'Pixelator', icon: 'pixelator', w: 760, h: 640, render: () => <PixelatorApp /> })
-              : p.github
-                ? window.open(p.github, '_blank')
-                : toast('No public link yet — [ADD PROJECT LINK]')
-          }
-          className="gloss-btn px-5 py-2 text-[12px] font-medium text-white"
+          onClick={openDetail}
+          className="gloss-btn min-h-[44px] px-5 py-2 text-[12px] font-medium text-white"
         >
-          {p.special === 'pixelator' ? 'Open Pixelator' : 'Open Project'}
+          Read details
         </button>
         {p.github && (
-          <a href={p.github} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#9CC8E8] bg-white/80 px-5 py-2 text-[12px] font-medium text-[#173A5E] transition-all hover:bg-white active:scale-95" data-testid={`github-${p.id}`}>
-            GitHub
+          <a href={p.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[#9CC8E8] bg-white/80 px-5 py-2 text-[12px] font-medium text-[#173A5E] transition-all hover:bg-white active:scale-95" data-testid={`github-${p.id}`}>
+            Code on GitHub ↗
           </a>
         )}
         {!p.github && (
           <span className="font-mono text-[9px] tracking-[0.2em] text-[#7FA5C4]">
-            {p.status === 'PRIVATE' ? 'PRIVATE — NO PUBLIC LINK' : p.status === 'ONGOING' ? '[ADD PROJECT LINK] — ONGOING' : '[ADD PROJECT LINK]'}
+            {p.status === 'PRIVATE' ? 'PRIVATE — NO PUBLIC LINK' : 'NO PUBLIC CODE LINK'}
           </span>
         )}
       </div>
@@ -461,7 +614,7 @@ export function ResearchLab({ initialId }: { initialId?: string }) {
             </ul>
           </div>
         )}
-        <p className="mt-4 font-mono text-[8.5px] tracking-[0.22em] text-[#7FA5C4]">ONGOING RESEARCH — NO FINAL RESULTS CLAIMED</p>
+        <p className="mt-4 font-mono text-[8.5px] tracking-[0.22em] text-[#7FA5C4]">ONGOING — NO FINAL RESULT YET</p>
       </div>
     </div>
   );
@@ -488,7 +641,7 @@ export function ExperimentApp({ experimentId }: { experimentId: string }) {
       <h2 className="mt-3 text-[17px] font-bold text-[#173A5E]">{e.title}</h2>
       <p className="mt-1 font-mono text-[9px] tracking-[0.24em] text-[#4E7BA3]">{e.type.toUpperCase()}</p>
       <p className="mt-4 text-[13px] leading-relaxed text-[#3D6285]">{e.description}</p>
-      <p className="mt-6 font-mono text-[8.5px] tracking-[0.22em] text-[#7FA5C4]">AN EXPERIMENT — MADE OUT OF CURIOSITY</p>
+      <p className="mt-6 font-mono text-[8.5px] tracking-[0.22em] text-[#7FA5C4]">SMALL EXPERIMENT</p>
     </div>
   );
 }

@@ -13,6 +13,8 @@ export type ResearchEntry = {
   topics: string[];
   notes?: string[];
   visual?: 'qkd';
+  /** Editorial status label, e.g. 'UNPUBLISHED'. */
+  label?: string;
 };
 
 export const RESEARCH: ResearchEntry[] = [
@@ -21,33 +23,46 @@ export const RESEARCH: ResearchEntry[] = [
     title: 'Quantum Key Distribution: ML/DL-Based Eve Detection Under Noise',
     status: 'ONGOING RESEARCH',
     description:
-      'Exploring QKD protocols and whether machine-learning and deep-learning approaches can detect eavesdropping-related behavior under realistic noise conditions.',
+      'Can a model tell an eavesdropper apart from normal channel noise? We train ML/DL detectors on QKD error data from BB84, BKM07 and E91, and compare them with a simple QBER threshold.',
     researchQuestion:
       'Can ML/DL models reliably distinguish eavesdropping-related behavior from ordinary quantum channel noise?',
     topics: [
       'QKD',
       'BB84',
       'BKM07',
+      'E91',
       'QBER',
       'Quantum Noise',
       'Eavesdropping',
       'Machine Learning',
       'Deep Learning',
-      'Anomaly Detection',
     ],
     notes: [
-      'Protocols studied: BB84 (prepare-and-measure) and BKM07, with QBER and its temporal behavior as the primary signal.',
-      'Models explored so far include classical ML approaches (KNN, Logistic Regression, Random Forest) and anomaly detection (Isolation Forest).',
-      'No final conclusions yet — this is an open investigation.',
+      'Unpublished. A paper is in preparation, so no headline numbers here yet.',
+      'So far, in BKM07 to E91 transfer, a QBER-only baseline matched the neural models.',
+      'If the simple error rate is enough, the model has to earn its place.',
     ],
     visual: 'qkd',
+    label: 'UNPUBLISHED',
+  },
+  {
+    id: 'segformer-deepglobe',
+    title: 'Satellite Land-Cover Segmentation with SegFormer-B0',
+    status: 'ONGOING RESEARCH',
+    description:
+      'Semantic segmentation of DeepGlobe satellite images with SegFormer-B0. The model labels land-cover classes pixel by pixel.',
+    researchQuestion:
+      'How far does a compact transformer segmenter get on DeepGlobe land-cover classes?',
+    topics: ['SegFormer-B0', 'DeepGlobe', 'Semantic Segmentation', 'Satellite Imagery'],
+    notes: ['Result in the repo: 0.6598 mIoU on 81 DeepGlobe images. Small test set, so treat it as a starting point.'],
+    label: 'EXPERIMENT',
   },
   {
     id: 'ml-scheduling',
     title: 'Machine Learning for Scheduling Algorithms',
     status: 'ONGOING RESEARCH',
     description:
-      'Investigating how machine-learning approaches can be applied to scheduling algorithms and how they compare with conventional scheduling strategies.',
+      'Looking at whether ML helps with scheduling problems, and how it compares with standard scheduling methods.',
     researchQuestion:
       'How do ML-based scheduling approaches compare with conventional scheduling strategies — and where are they actually worth it?',
     topics: ['Machine Learning', 'Scheduling Algorithms', 'Benchmarking'],
@@ -58,7 +73,7 @@ export const RESEARCH: ResearchEntry[] = [
     title: 'Reliability-Aware Vision Models for Diabetic Retinopathy Grading',
     status: 'ONGOING RESEARCH',
     description:
-      'Existing retinal disease models can grade disease severity, but an important question is whether their predictions remain reliable when fundus-image quality deteriorates. This research explores whether a learned quality mechanism can identify unreliable cases and potentially defer them rather than treating every prediction as equally reliable.',
+      'Retinal models grade disease severity from fundus images. I am checking what happens when image quality drops, and whether the model can flag unreliable cases instead of answering anyway.',
     researchQuestion:
       'When fundus-image quality deteriorates, can a learned quality mechanism identify unreliable grades and defer those cases instead of trusting every prediction equally?',
     topics: [
@@ -72,15 +87,17 @@ export const RESEARCH: ResearchEntry[] = [
       'Deferral',
     ],
     notes: [
-      'This does not claim that existing models universally fail — the reliability gap under degraded image quality is the question being investigated.',
+      'In my blur experiment, retained performance fell to 28.9%, compared with 97.4% on clean images. These are my experiment figures, not a published benchmark.',
+      'That does not mean these models always fail. The question is narrower: what breaks when image quality gets worse?',
     ],
+    label: 'EXPERIMENT',
   },
   {
     id: 'patch-selection',
     title: 'Which Patches Should a Vision Model Refine?',
     status: 'ONGOING RESEARCH',
     description:
-      'Take a vision pipeline that performs a cheap coarse pass, selects some image patches, and then performs expensive refinement only on those patches. Keeping the coarse model, refiner, fallback and compute budget fixed, the investigation is which patch-selection strategy actually helps.',
+      'Some vision pipelines do a cheap first pass, then spend more compute refining selected patches. I am testing which patch-selection method is worth using, with the rest of the pipeline kept fixed.',
     researchQuestion:
       'Do expensive global signals (learned selectors, DINOv2 features, diffusion-model features) provide enough benefit over cheap signals (coarse-pass entropy) to justify their additional computational cost?',
     topics: [
@@ -94,7 +111,7 @@ export const RESEARCH: ResearchEntry[] = [
     notes: [
       'Selection signals considered: coarse-pass entropy, learned selectors, DINOv2 features, diffusion-model features, other mechanisms.',
       'The cost of the selector itself matters — not just final accuracy.',
-      'No answer yet. That is what makes it research.',
+      'No answer yet.',
     ],
   },
 ];

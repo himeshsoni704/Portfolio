@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useRef, type ReactNod
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Minus, Maximize2, X } from 'lucide-react';
 import { AppIcon, type IconKey } from './icons';
+import '../world/aero.css';
 
 // ─────────────────────────────────────────────────────────────
 // AERO WINDOWS — Vista/Win7-inspired glass windows that float
@@ -89,20 +90,20 @@ function AeroWindowFrame({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={reduced ? undefined : { opacity: 0, scale: 0.94, y: 16 }}
       transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1], delay: Math.min(offsets * 0.03, 0.1) }}
-      className="aero-surface pointer-events-auto fixed overflow-hidden rounded-xl border border-white/60"
+      className="aero-frame pointer-events-auto fixed overflow-hidden rounded-[10px]"
       style={{
         ...style,
         left: maximized ? 12 : `calc(50% - ${Math.min(width, window.innerWidth - 24) / 2 + offsets * 18}px)`,
         top: maximized ? 12 : `${Math.max(6, 10 + offsets * 3)}vh`,
-        boxShadow: '0 40px 90px rgba(4, 30, 60, 0.45), 0 6px 24px rgba(4, 30, 60, 0.3)',
       }}
       role="dialog"
       aria-label={win.title}
       data-testid={`aero-window-${win.id}`}
     >
+      <div aria-hidden="true" className="aero-sheen pointer-events-none absolute inset-0 z-0 opacity-40" />
       {/* title bar */}
       <div
-        className="relative flex h-10 items-center justify-between border-b border-white/60 bg-gradient-to-b from-[#D5ECFD]/95 to-[#ABD6F6]/85 px-2.5 select-none"
+        className="aero-titlebar relative flex h-10 items-center justify-between px-2 select-none"
         style={{ cursor: maximized ? 'default' : 'grab' }}
         onDoubleClick={() => !mobile && setMaximized((m) => !m)}
       >
@@ -113,16 +114,16 @@ function AeroWindowFrame({
               <AppIcon name={win.icon} />
             </span>
           )}
-          <span className="max-w-[52vw] truncate text-[12.5px] font-semibold tracking-wide text-[#1A3A5C]">
+          <span className="aero-title-text max-w-[52vw] truncate text-[12.5px] font-semibold tracking-wide">
             {win.title}
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="aero-caption-cluster">
           <button
             data-testid={`aero-${win.id}-minimize`}
             aria-label={minimized ? 'Restore window' : 'Minimize window'}
             onClick={() => setMinimized((m) => !m)}
-            className="grid h-7 w-8 place-items-center rounded-md border border-white/70 bg-gradient-to-b from-white/90 to-[#DCEEFC]/80 text-[#33567A] shadow-sm transition-all hover:from-white active:scale-95"
+            className="aero-caption-btn"
           >
             <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
@@ -130,7 +131,7 @@ function AeroWindowFrame({
             data-testid={`aero-${win.id}-maximize`}
             aria-label="Maximize window"
             onClick={() => !mobile && setMaximized((m) => !m)}
-            className="grid h-7 w-8 place-items-center rounded-md border border-white/70 bg-gradient-to-b from-white/90 to-[#DCEEFC]/80 text-[#33567A] shadow-sm transition-all hover:from-white active:scale-95"
+            className="aero-caption-btn"
           >
             <Maximize2 className="h-3 w-3" strokeWidth={2.5} />
           </button>
@@ -138,12 +139,8 @@ function AeroWindowFrame({
             data-testid={`aero-${win.id}-close`}
             aria-label="Close window"
             onClick={onClose}
-            className="group relative grid h-[22px] w-[44px] place-items-center rounded-[4px] border border-[#FF9999]/60 text-white shadow-[0_1px_2px_rgba(0,0,0,0.45)] transition-all hover:shadow-[0_0_16px_rgba(255,40,20,0.95)] active:scale-95"
-            style={{
-              background: 'linear-gradient(180deg, #E65A4E 0%, #D32F2F 50%, #B71C1C 100%)',
-            }}
+            className="aero-close-btn"
           >
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 top-0 h-[8px] rounded-t-[3px] bg-gradient-to-b from-white/75 to-transparent" />
             <X className="relative z-10 h-3.5 w-3.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" strokeWidth={2.8} />
           </button>
         </div>
@@ -153,7 +150,7 @@ function AeroWindowFrame({
       <motion.div
         animate={{ height: minimized ? 0 : 'auto', opacity: minimized ? 0 : 1 }}
         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        className="relative min-h-0 overflow-y-auto overflow-x-hidden text-[#25384C]"
+        className="relative z-10 mx-1.5 mb-1.5 min-h-0 overflow-y-auto overflow-x-hidden rounded-[6px] border border-white/85 bg-[#F7FBFF] text-[#25384C]"
         style={{ maxHeight: maximized ? 'calc(100vh - 96px)' : '74vh' }}
       >
         {win.render()}

@@ -46,7 +46,7 @@ export const FS_ROOT: FSNode = {
   children: [
     {
       id: 'built',
-      name: "Things I've Built",
+      name: 'Projects',
       type: 'folder',
       children: PROJECT_FOLDERS.map((f) => ({
         id: f.id,
@@ -66,7 +66,7 @@ export const FS_ROOT: FSNode = {
     },
     {
       id: 'investigating',
-      name: "Things I'm Investigating",
+      name: 'Research',
       type: 'folder',
       children: RESEARCH.map((r) => ({
         id: `res-${r.id}`,
@@ -107,7 +107,7 @@ export const FS_ROOT: FSNode = {
       ],
     },
     { id: 'music', name: 'Music', type: 'folder', children: [{ id: 'no-tracks', name: 'No track loaded', type: 'empty-music' }] },
-    { id: 'resume', name: 'Resume.pdf', type: 'app', appId: 'resume', kind: 'Document' },
+    { id: 'resume', name: 'CV.pdf', type: 'app', appId: 'resume', kind: 'Document' },
     { id: 'contact', name: 'Contact', type: 'app', appId: 'contact', kind: 'Application' },
   ],
 };

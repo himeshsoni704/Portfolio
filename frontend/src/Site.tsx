@@ -1,45 +1,68 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Hero from './sections/Hero';
+import Projects from './sections/Projects';
+import Research from './sections/Research';
 import Interests from './sections/Interests';
-import Exploring from './sections/Exploring';
-import SpaceTransition from './sections/SpaceTransition';
+import Photography from './sections/Photography';
+import Journey from './sections/Journey';
 import EndSection from './sections/EndSection';
+import Contact from './sections/Contact';
 import World2 from './world/World2';
 import RockyChat from './win/RockyChat';
+import XenoniteRocky from './components/XenoniteRocky';
+import ProjectDetail from './sections/ProjectDetail';
 
-// ─────────────────────────────────────────────────────────────
-// WORLD 1 — a personal, explorable world (not a résumé page).
-// Intro → What I'm into → What I'm exploring → Rocky flies you
-// through space → the computer boots (World 2). Rocky AI is
-// available the whole way — ask any questions about Himesh.
-// ─────────────────────────────────────────────────────────────
+// WORLD 1 — dark editorial: hero behind glass → selected work →
+// research → interests → photography → timeline → enter my world
+// (Vista Aero desktop, World 2) → contact. Rocky companion in the
+// right margin lane; chatbot bottom-right.
 
 export default function Site() {
   const [world2, setWorld2] = useState(false);
-  // Set when the user exits World 2, so the re-mounted space act stays
-  // blocked until they scroll back above it — exiting must not re-enter.
-  const exitedRef = useRef(false);
+  const [projectId, setProjectId] = useState<string | null>(() => {
+    const m = window.location.hash.match(/^#\/project\/([a-z0-9-]+)$/);
+    return m ? m[1] : null;
+  });
 
-  const exitWorld2 = () => {
-    exitedRef.current = true;
-    setWorld2(false);
-  };
+  useEffect(() => {
+    const onHash = () => {
+      const m = window.location.hash.match(/^#\/project\/([a-z0-9-]+)$/);
+      setProjectId(m ? m[1] : null);
+      if (!m && window.location.hash) {
+        // plain section anchor, e.g. #work coming back from a detail page
+        requestAnimationFrame(() =>
+          document.querySelector(window.location.hash)?.scrollIntoView(),
+        );
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  if (projectId && !world2) {
+    return (
+      <>
+        <ProjectDetail id={projectId} />
+        <RockyChat />
+      </>
+    );
+  }
 
   return (
     <>
-      <main data-testid="portfolio-site">
+      <main data-testid="portfolio-site" className="editorial-section">
         <Hero />
+        <Projects />
+        <Research />
         <Interests />
-        <Exploring />
-        {!world2 && (
-          <>
-            <SpaceTransition onEnterComputer={() => setWorld2(true)} blockedInitially={exitedRef.current} />
-            <EndSection onReopen={() => setWorld2(true)} />
-          </>
-        )}
+        <Photography />
+        <Journey />
+        <EndSection onReopen={() => setWorld2(true)} />
+        <Contact />
       </main>
+      {!world2 && <XenoniteRocky />}
       {!world2 && <RockyChat />}
-      {world2 && <World2 onExit={exitWorld2} />}
+      {world2 && <World2 onExit={() => setWorld2(false)} />}
     </>
   );
 }

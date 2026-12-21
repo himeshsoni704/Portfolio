@@ -1,0 +1,530 @@
+/* ─────────────────────────────────────────────────────────────
+   AERO.CSS — Windows Vista / Aero glass system for World 2
+   (and the floating Aero windows).
+
+   Glass, caption, taskbar, Start-menu, desktop-icon, context-
+   menu and Explorer values below are adapted from the exact
+   MIT-licensed implementation code in WinVista
+   (github.com/wieslawsoltes/WinVista), file
+   packages/theme/index.css at commit
+   47853a43261a27ec26225f16b8cabd8fe986bce2 — e.g. its
+   .aero-window 130deg glass gradient over
+   rgba(var(--glass-rgb), .5) with blur(14px) saturate(1.25),
+   .caption-button/.close gradients and hover glows, .taskbar
+   and .task-button gradients, .start-menu/.start-left/.start-
+   app/.start-link, .desktop-icon hover/selected, .context-
+   menu gutter, .explorer-address/.nav-button/.breadcrumb/
+   .explorer-sidebar/.file-tile. Adaptations: selectors renamed
+   to this site's .aero-* classes, taskbar kept at this site's
+   taller touch height, and a dark night variant of the same
+   glass (WinVista has no night mode) so day/night still works.
+
+   MIT License — Copyright (c) 2026 Vista Desktop contributors.
+   Permission is hereby granted, free of charge, to any person
+   obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the
+   Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute,
+   sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so,
+   subject to the following conditions: The above copyright
+   notice and this permission notice shall be included in all
+   copies or substantial portions of the Software. THE SOFTWARE
+   IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+   HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+   OR OTHER DEALINGS IN THE SOFTWARE.
+
+   That licence covers original implementation code only.
+   Microsoft and third-party images, icons, sounds, fonts,
+   logos and trademarks are excluded there (its docs/ASSETS.md
+   records the icon PNGs and Start-orb sprite as archived
+   Microsoft/third-party artwork), so none of those assets are
+   copied here: icons are KDE Oxygen SVGs (LGPL-3.0-or-later,
+   public/icons/oxygen/ + CREDITS.md there; rocky/pixelator/
+   bottle are original SVG in win/icons.tsx) and the Start orb
+   is CSS-drawn below.
+   ───────────────────────────────────────────────────────────── */
+
+.aero-desktop,
+.aero-frame {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  /* WinVista :root --glass-rgb */
+  --glass-rgb: 88, 157, 178;
+  --aero-title: #081722;
+}
+.aero-night,
+.aero-night .aero-frame {
+  /* night variant of the same glass (site adaptation) */
+  --glass-rgb: 18, 52, 84;
+  --aero-title: #eaf4fc;
+}
+
+/* ── wallpaper: aurora sky (grass canvas sits over the base) ── */
+.aero-sky {
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 78% -10%, rgba(255, 248, 205, 0.85), rgba(255, 248, 205, 0) 46%),
+    radial-gradient(90% 60% at 12% 8%, rgba(150, 235, 220, 0.55), rgba(150, 235, 220, 0) 55%),
+    linear-gradient(180deg, #2e7fd6 0%, #4aa8e8 30%, #8fd0f2 52%, #c4ecd9 68%, #79c98a 84%, #3f9e57 100%);
+}
+.aero-sky-night {
+  overflow: hidden;
+  background:
+    radial-gradient(90% 55% at 14% 4%, rgba(90, 230, 190, 0.28), rgba(90, 230, 190, 0) 55%),
+    radial-gradient(80% 50% at 82% 0%, rgba(120, 140, 255, 0.3), rgba(120, 140, 255, 0) 55%),
+    linear-gradient(180deg, #04122b 0%, #0a2a52 34%, #11456e 55%, #14524e 74%, #0d3d2c 100%);
+}
+.aero-aurora::before,
+.aero-aurora::after {
+  content: "";
+  position: absolute;
+  inset: -18% -12% auto -12%;
+  height: 72%;
+  pointer-events: none;
+  filter: blur(26px);
+  background:
+    linear-gradient(104deg, transparent 12%, rgba(120, 255, 205, 0.4) 34%, rgba(90, 190, 255, 0.34) 52%, rgba(190, 140, 255, 0.26) 68%, transparent 86%);
+  transform: skewY(-7deg);
+  animation: aero-aurora-drift 26s ease-in-out infinite alternate;
+}
+.aero-aurora::after {
+  animation-duration: 38s;
+  animation-delay: -14s;
+  opacity: 0.65;
+  transform: skewY(-11deg) translateY(9%);
+}
+@keyframes aero-aurora-drift {
+  from { transform: skewY(-7deg) translateX(-3.5%); }
+  to { transform: skewY(-5deg) translateX(3.5%); }
+}
+
+/* ── window frame: WinVista .aero-window, exact glass ── */
+.aero-frame {
+  border: 1px solid #30414bbe;
+  border-radius: 7px 7px 4px 4px;
+  background:
+    linear-gradient(
+      130deg,
+      #effbff70 0%,
+      #bfe9ff18 15%,
+      #102c3e50 29%,
+      #e7f8ff2f 30%,
+      #6aa6b515 36%,
+      #1a485451 60%,
+      #e1f7ff45 82%,
+      #8acde826 92%
+    ),
+    rgba(var(--glass-rgb), 0.5);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow:
+    0 7px 23px #0006,
+    inset 0 0 0 1px #effbffc4;
+  transition: filter 0.12s;
+}
+.aero-frame-inactive {
+  /* WinVista .aero-window:not(.active) */
+  background-color: rgba(183, 212, 223, 0.6);
+  box-shadow:
+    0 5px 18px #0004,
+    inset 0 0 0 1px #effbff94;
+}
+.aero-night .aero-frame-inactive { background-color: rgba(30, 58, 90, 0.55); }
+.aero-frame-inactive .aero-title-text { opacity: 0.62; }
+/* diagonal reflection streaks over the exact glass gradient */
+.aero-sheen {
+  background:
+    linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.14) 22%, transparent 40%),
+    linear-gradient(115deg, transparent 46%, rgba(255,255,255,0.2) 58%, transparent 72%);
+}
+.aero-titlebar { touch-action: none; }
+.aero-title-text {
+  /* WinVista .window-title */
+  color: var(--aero-title, #081722);
+  text-shadow:
+    0 0 4px white,
+    0 0 9px #fff,
+    0 0 12px white;
+}
+.aero-night .aero-title-text { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+
+/* ── caption cluster: WinVista .caption-buttons/.caption-button,
+      joined flush to the top-right corner, exact gradients ── */
+.aero-caption-cluster {
+  display: flex;
+  height: 20px;
+  align-self: flex-start;
+  position: relative;
+  top: -1px;
+  margin-right: -9px;
+  filter: drop-shadow(0 1px 1px #0005);
+}
+.aero-caption-btn,
+.aero-close-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #455b667a;
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #ffffff65;
+  background: linear-gradient(
+    #dcecf35c,
+    #c2d5df26 46%,
+    #36526261 50%,
+    #4362724f
+  );
+  color: #fff;
+  text-shadow:
+    0 0 1px #000,
+    1px 1px 1px #000;
+  transition: background 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.aero-caption-cluster > :first-child { border-radius: 0 0 0 4px; }
+.aero-close-btn {
+  width: 46px;
+  border-radius: 0 0 4px 0;
+  border-right: 1px solid #654338;
+  background: linear-gradient(#e9b4a2, #ca7865 44%, #ad3a22 48%, #bd4c31);
+}
+.aero-caption-btn:hover {
+  background: linear-gradient(#b9e9fc, #70c4ed 45%, #1282c0 50%, #41b3e5);
+  box-shadow:
+    0 0 12px #4bd1ff,
+    inset 0 0 0 1px #fff9;
+}
+.aero-close-btn:hover {
+  background: linear-gradient(#f7c4a4, #e7856e 44%, #d23d14 48%, #f26b3b);
+  box-shadow:
+    0 0 14px #ff5d22,
+    inset 0 0 0 1px #ffd8a9;
+}
+.aero-caption-btn:active,
+.aero-close-btn:active { filter: brightness(0.8); }
+
+/* ── taskbar: WinVista .taskbar/.task-button/.tray, exact ── */
+.aero-taskbar {
+  background: linear-gradient(
+    #1d3745c9 0%,
+    #193649b5 5%,
+    #1c3945c9 43%,
+    #06171fde 49%,
+    #09202be6 89%,
+    #2c485bda
+  );
+  border-top: 1px solid #a6d3e877;
+  box-shadow: 0 -1px 3px #0005;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.aero-task-btn {
+  position: relative;
+  border: 1px solid #0006;
+  border-radius: 3px;
+  background: linear-gradient(
+    #99b0c134,
+    #7895a92b 44%,
+    #293e4f80 50%,
+    #2b465c50
+  );
+  box-shadow: inset 0 0 0 1px #e5f4ff4f;
+  text-shadow: 0 1px 1px #000;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+.aero-task-btn:hover {
+  background: linear-gradient(
+    #cde4f57d,
+    #79b2d967 47%,
+    #318bba73 50%,
+    #4ab9e75c
+  );
+  box-shadow:
+    inset 0 0 0 1px #cdefff85,
+    0 0 8px #7ebcff78;
+}
+.aero-task-btn.is-active {
+  background: linear-gradient(
+    #d9edf982,
+    #b1d4ee53 45%,
+    #3860869c 50%,
+    #718dabb2
+  );
+  border-color: #0009;
+  box-shadow:
+    inset 0 0 3px #0008,
+    inset 0 0 0 1px #e0f0ff8f;
+}
+.aero-task-btn.is-min { opacity: 0.72; }
+.aero-tray {
+  border-left: 1px solid #0d243657;
+  box-shadow: inset 1px 0 0 #ffffff0b;
+}
+
+/* ── Start orb: CSS recreation (WinVista's is an excluded
+      third-party sprite; geometry/states follow .start-orb:
+      protrudes above the bar, brightens on hover, pressed
+      state when open) ── */
+.aero-start-orb {
+  background: radial-gradient(circle at 38% 28%, #9fe0ff 0%, #2f8fe0 42%, #14549e 74%, #082c5c 100%);
+  border: 2px solid rgba(225, 245, 255, 0.9);
+  box-shadow: 0 4px 16px rgba(0, 20, 50, 0.75), 0 0 20px rgba(70, 185, 255, 0.55), inset 0 -8px 14px rgba(0, 30, 80, 0.55);
+  transition: box-shadow 0.18s, transform 0.12s, filter 0.18s;
+}
+.aero-start-orb:hover { filter: brightness(1.14); box-shadow: 0 4px 18px rgba(0,20,50,.7), 0 0 32px rgba(90, 210, 255, 0.95), inset 0 -8px 14px rgba(0,30,80,.5); }
+.aero-start-orb.is-open { filter: brightness(1.22); box-shadow: 0 0 36px rgba(80, 210, 255, 1), inset 0 2px 10px rgba(0, 40, 90, 0.6); }
+
+/* ── Start menu: WinVista .start-menu/.start-left/.start-app/
+      .start-search/.start-link/.start-user-picture, exact ── */
+.aero-start-menu {
+  border: 1px solid #1b313f;
+  border-radius: 6px 6px 0 0;
+  background:
+    linear-gradient(115deg, #b2d6ec55, #7591a133 35%, #1b344b6b 80%),
+    rgba(28, 60, 75, 0.85);
+  box-shadow:
+    inset 0 0 0 1px #d4f0ff6b,
+    5px 0 22px #0005;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.aero-start-left {
+  background: #fdfdfd;
+  border: 1px solid #152834;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #ccdeea68;
+}
+.aero-start-item {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.aero-start-item:hover,
+.aero-start-item:focus {
+  background: linear-gradient(#edf7ff, #cfebff);
+  border-color: #9dbddd;
+  box-shadow: inset 0 0 0 1px #fff9;
+  outline: none;
+}
+.aero-start-search {
+  background: #e7eff5;
+  border-top: 1px solid #dbe5ec;
+}
+.aero-start-search-box {
+  border: 1px solid #7d94a4;
+  background: white;
+  box-shadow: inset 1px 1px 1px #0002;
+}
+.aero-start-right { position: relative; }
+.aero-start-user-picture {
+  border: 1px solid #28394b;
+  border-radius: 7px;
+  background: linear-gradient(#d6e5f2b3, #476982a8);
+  padding: 6px;
+  box-shadow:
+    inset 0 0 0 1px #d0e7faaa,
+    0 4px 9px #0007;
+}
+.aero-start-link {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  text-shadow: 0 1px 2px #000;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.aero-start-link:hover {
+  background: linear-gradient(
+    #d9ecff38,
+    #becfe52a 45%,
+    #789ec733 50%,
+    #c5edff2e
+  );
+  border: 1px solid #b7d9f072;
+  box-shadow: inset 0 0 0 1px #182c3866;
+}
+
+/* ── desktop icons: WinVista .desktop-icon, exact states ── */
+.aero-desktop-icon {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  text-shadow:
+    1px 1px 2px #000,
+    0 0 3px #000;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.aero-desktop-icon:hover {
+  background: #84c7ff32;
+  border-color: #d9ecfb75;
+}
+.aero-desktop-icon.is-selected {
+  background: #6eafe959;
+  border-color: #c1e6ffc7;
+  box-shadow: inset 0 0 0 1px #d8eeff50;
+}
+.aero-desktop-icon svg { filter: drop-shadow(1px 2px 2px #0005); }
+
+/* ── context menu: WinVista .context-menu/.menu-item, exact ── */
+.aero-context-menu {
+  background: linear-gradient(
+    90deg,
+    #f3f3f3 27px,
+    #e0e0e0 28px,
+    #fff 29px,
+    #f5f5f5 30px
+  );
+  border: 1px solid #999;
+  padding: 3px;
+  box-shadow: 3px 3px 7px #0005;
+}
+.aero-context-item {
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.aero-context-item:hover {
+  background: linear-gradient(#edf7ff, #d2eafb);
+  border-color: #a4c5dc;
+  outline: none;
+}
+
+/* ── Explorer: WinVista .explorer-address/.nav-button/
+      .breadcrumb/.explorer-sidebar/.explorer-side-link/
+      .toolbar/.file-tile/.explorer-details, exact ── */
+.aero-explorer-nav { background: #ecf2f5; }
+.aero-nav-btn {
+  border-radius: 50%;
+  border: 1px solid #64839b;
+  color: white;
+  text-shadow: 0 1px #35516d;
+  background: radial-gradient(
+    at 50% 15%,
+    #e1fcff,
+    #70b6df 37%,
+    #286faf 42%,
+    #5da5d3 78%,
+    #c2e5ff
+  );
+  box-shadow:
+    inset 0 0 0 1px #e7f6ff85,
+    0 1px 2px #0002;
+  transition: filter 0.12s, transform 0.1s;
+}
+.aero-nav-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.aero-nav-btn:disabled { filter: grayscale(0.8); opacity: 0.6; }
+.aero-addressbar {
+  border: 1px solid #7f9db9;
+  background: white;
+}
+.aero-addressbar input { font-style: italic; }
+.aero-commandbar {
+  /* WinVista .toolbar */
+  border-bottom: 1px solid #a8bed1;
+  background: linear-gradient(#fbfdff, #e9f2fb 48%, #d4e6f4 50%, #e5f0fb);
+}
+.aero-navpane {
+  border-right: 1px solid #a4b7c6;
+  background: linear-gradient(90deg, #eef5fb, #fff);
+}
+.aero-navpane-item {
+  border: 1px solid transparent;
+  transition: background 0.12s, border-color 0.12s;
+}
+.aero-navpane-item:hover { background: #dcedfb; }
+.aero-navpane-item.is-current {
+  background: linear-gradient(#e9f4ff, #cce5fa);
+  border-color: #a8cce8;
+}
+.aero-folder-item {
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.aero-folder-item:hover {
+  background: linear-gradient(#f2f9ff, #e5f2ff);
+  border-color: #cee3f3;
+}
+.aero-folder-item.is-selected {
+  background: linear-gradient(#eaf5ff, #cbe5fa);
+  border-color: #92bedd;
+}
+.aero-details-pane {
+  border-top: 1px solid #aebfcf;
+  background: linear-gradient(#f1f8ff, #d4e5f4);
+}
+.aero-statusbar {
+  /* WinVista .statusbar */
+  background: #f0f0f0;
+  border-top: 1px solid #c5c5c5;
+  color: #444;
+}
+
+/* ── Sidebar gadget chrome (WinVista .sidebar gradient) ── */
+.aero-gadget {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.38), rgba(170,215,245,0.22) 48%, rgba(90,155,215,0.28)),
+    linear-gradient(90deg, transparent, #06172714 35%, #0313223b);
+  border: 1px solid rgba(255,255,255,0.65);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -10px 18px -12px rgba(255,255,255,0.5), 0 10px 28px rgba(2,24,52,0.45);
+}
+.aero-night .aero-gadget {
+  background: linear-gradient(180deg, rgba(80,140,200,0.3), rgba(16,44,80,0.45));
+  border-color: rgba(140,205,250,0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aero-aurora::before,
+  .aero-aurora::after { animation: none; }
+}
+
+/* ── Oxygen <img> icons (win/icons.tsx) ── */
+img.oxygen-icon { user-select: none; -webkit-user-drag: none; }
+.aero-desktop-icon img.oxygen-icon { filter: drop-shadow(1px 2px 2px #0005); }
+/* titlebar icons are sized by the parent span for inline SVG;
+   give the <img> form the same Vista titlebar size */
+.aero-titlebar img.oxygen-icon { width: 18px; height: 18px; }
+
+/* ── caption buttons: Vista visual size, ≥36px touch area ──
+   The visible cluster stays 27×20 / 46×20; an invisible hit
+   area extends each button to at least 36×36 on touch/small
+   screens so minimize/maximize/close are actually tappable. */
+@media (max-width: 767px), (pointer: coarse) {
+  /* the frame clips overflow at its top edge, so the cluster
+     itself grows a little (20px -> 28px tall, still Vista
+     proportions) and the hit area makes up the rest */
+  .aero-caption-cluster { height: 28px; }
+  .aero-caption-btn { width: 32px; height: 28px; }
+  .aero-close-btn { width: 52px; height: 28px; }
+  .aero-caption-btn::after,
+  .aero-close-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px -2px;
+  }
+}
+
+/* ── mobile Portfolio tab strip: one row, no visible scrollbar ── */
+.aero-tab-strip { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.aero-tab-strip::-webkit-scrollbar { display: none; }
+
+/* ── night window bodies: lighter, more readable ──
+   Overrides the invert trick in index.css (this file loads
+   after it): a brighter lift + slightly softer contrast so
+   Explorer text/navpane/details stay legible at night instead
+   of sinking into near-black. Oxygen icons and photos are
+   double-inverted back in index.css; counter the extra lift
+   on icons so their gloss does not wash out. */
+div.aero-body-night {
+  background: #d9e8f6;
+  filter: invert(1) hue-rotate(180deg) brightness(1.18) contrast(0.97) saturate(1.04);
+}
+div.aero-body-night img.oxygen-icon {
+  filter: invert(1) hue-rotate(180deg) brightness(0.86);
+}

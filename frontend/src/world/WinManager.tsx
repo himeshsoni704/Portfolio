@@ -129,31 +129,15 @@ export function WinManagerProvider({
     <Ctx.Provider value={{ windows, activeKey, open, close, minimize, toggleMax, focus, toggleFromTaskbar, night, setNight, exitToPortfolio }}>
       {children}
       <AnimatePresence>
-        {windows
-          .filter((w) => !w.min)
-          .map((w) => (
-            <AeroAppWindow key={w.key} win={w} />
-          ))}
+        {windows.map((w) => (
+          <AeroAppWindow key={w.key} win={w} isActive={w.key === activeKey && !w.min} />
+        ))}
       </AnimatePresence>
     </Ctx.Provider>
   );
 }
 
-// authentic Windows Vista Aero window frame — translucent glass border + blur + specular reflection
-function frameStyle(night: boolean): React.CSSProperties {
-  return {
-    background: night
-      ? 'linear-gradient(180deg, rgba(90,140,190,0.28) 0%, rgba(28,54,90,0.38) 10%, rgba(10,24,48,0.58) 60%, rgba(5,14,30,0.72) 100%)'
-      : 'linear-gradient(180deg, rgba(235,246,255,0.55) 0%, rgba(185,220,248,0.42) 10%, rgba(145,195,235,0.48) 60%, rgba(125,180,225,0.60) 100%)',
-    boxShadow: night
-      ? 'inset 0 1px 0 rgba(255,255,255,0.65), inset 0 0 0 1px rgba(125,211,252,0.35), 0 35px 90px rgba(0,0,0,0.75)'
-      : 'inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.55), 0 30px 80px rgba(5,25,55,0.55)',
-    backdropFilter: 'blur(24px) saturate(1.8)',
-    WebkitBackdropFilter: 'blur(24px) saturate(1.8)',
-  } as React.CSSProperties;
-}
-
-function AeroAppWindow({ win }: { win: WinInstance }) {
+function AeroAppWindow({ win, isActive }: { win: WinInstance; isActive: boolean }) {
   const { focus, close, minimize, toggleMax, night } = useWinMgr();
   const reduced = useReducedMotion();
   const [pos, setPos] = useState({ x: win.x, y: win.y });
@@ -162,17 +146,21 @@ function AeroAppWindow({ win }: { win: WinInstance }) {
 
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, scale: 0.94, y: 18 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={reduced ? undefined : { opacity: 0, scale: 0.95, y: 12 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className={`pointer-events-auto absolute flex flex-col overflow-hidden rounded-[10px] border shadow-[0_35px_90px_rgba(0,0,0,0.65)] ${
-        night ? 'border-[#67C3EA]/35' : 'border-white/70'
+      initial={reduced ? false : { opacity: 0, scale: 0.92, y: 26 }}
+      animate={
+        win.min
+          ? { opacity: 0, scale: 0.78, y: 150 }
+          : { opacity: 1, scale: 1, y: 0 }
+      }
+      exit={reduced ? undefined : { opacity: 0, scale: 0.94, y: 14 }}
+      transition={{ duration: reduced ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
+      className={`aero-frame ${isActive ? '' : 'aero-frame-inactive'} absolute flex flex-col overflow-hidden rounded-t-[8px] rounded-b-[5px] ${
+        win.min ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
       style={
         full
-          ? { left: 8, top: 8, right: 8, bottom: 62, zIndex: win.z, ...frameStyle(night) }
-          : { left: pos.x, top: pos.y, width: win.w + 14, height: win.h + 14, zIndex: win.z, ...frameStyle(night) }
+          ? { left: 8, top: 8, right: 8, bottom: 62, zIndex: win.z, visibility: win.min ? 'hidden' : 'visible', transition: `visibility 0s linear ${win.min ? '0.28s' : '0s'}` }
+          : { left: pos.x, top: pos.y, width: win.w + 14, height: win.h + 14, zIndex: win.z, visibility: win.min ? 'hidden' : 'visible', transition: `visibility 0s linear ${win.min ? '0.28s' : '0s'}` }
       }
       onPointerDown={() => focus(win.key)}
       role="dialog"
@@ -182,17 +170,12 @@ function AeroAppWindow({ win }: { win: WinInstance }) {
       {/* Vista diagonal Aero reflection sheen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-40"
-        style={{
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.1) 25%, transparent 55%)',
-        }}
+        className="aero-sheen pointer-events-none absolute inset-0 z-0 opacity-50"
       />
 
       {/* Windows Vista Aero Titlebar */}
       <div
-        className={`relative z-10 flex h-9 shrink-0 items-center justify-between border-b px-2 select-none ${
-          night ? 'border-[#67C3EA]/25 bg-black/15' : 'border-white/50 bg-white/20'
-        }`}
+        className="aero-titlebar relative z-10 flex h-9 shrink-0 items-center justify-between px-2 select-none"
         style={{ cursor: full ? 'default' : 'grab' }}
         onPointerDown={startDrag}
         onDoubleClick={() => !mobile && toggleMax(win.key)}
@@ -204,13 +187,13 @@ function AeroAppWindow({ win }: { win: WinInstance }) {
           <span className="h-4.5 w-4.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] [&>svg]:h-4.5 [&>svg]:w-4.5">
             <AppIcon name={win.icon} />
           </span>
-          <span className={`max-w-[50vw] truncate text-[12.5px] font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${night ? 'text-[#EAF4FC]' : 'text-[#0E2842]'}`}>
+          <span className="aero-title-text max-w-[50vw] truncate text-[12.5px] font-semibold tracking-wide">
             {win.title}
           </span>
         </div>
 
         {/* Windows Vista Window Controls Cluster */}
-        <div className="relative flex items-center gap-1">
+        <div className="aero-caption-cluster relative">
           <WinBtn label="Minimize window" testid={`win2-${win.id}-min`} night={night} onClick={() => minimize(win.key)}>
             <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </WinBtn>
@@ -226,68 +209,10 @@ function AeroAppWindow({ win }: { win: WinInstance }) {
               e.stopPropagation();
               close(win.key);
             }}
-            className="group relative grid h-[22px] w-[44px] place-items-center rounded-[4px] border border-[#FF9999]/60 text-white shadow-[0_1px_2px_rgba(0,0,0,0.45)] transition-all hover:shadow-[0_0_16px_rgba(255,40,20,0.95)] active:scale-95"
-            style={{
-              background: 'linear-gradient(180deg, #E65A4E 0%, #D32F2F 50%, #B71C1C 100%)',
-            }}
+            className="aero-close-btn"
           >
-            {/* Top glass highlight */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 top-0 h-[8px] rounded-t-[3px] bg-gradient-to-b from-white/75 to-transparent" />
             <X className="relative z-10 h-3.5 w-3.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" strokeWidth={2.8} />
           </button>
-        </div>
-      </div>
-
-      {/* Windows Vista Explorer Navigation & Command Bar */}
-      <div
-        className={`relative z-10 flex flex-wrap items-center justify-between gap-1.5 border-b px-2.5 py-1 text-[11px] select-none ${
-          night
-            ? 'border-[#67C3EA]/20 bg-gradient-to-b from-[#10243E]/90 to-[#0A182A]/90 text-[#CBE3F5]'
-            : 'border-white/70 bg-gradient-to-b from-[#F2F8FE]/95 to-[#E1EFFC]/90 text-[#1E3B5C]'
-        }`}
-      >
-        {/* Vista Back/Forward buttons and Breadcrumb bar */}
-        <div className="flex items-center gap-1.5 flex-1 min-w-[220px]">
-          <div className="flex items-center gap-0.5">
-            <button
-              type="button"
-              title="Back"
-              className="grid h-[22px] w-[22px] place-items-center rounded-full border border-sky-300/70 bg-gradient-to-b from-[#56B8FF] to-[#1E88E5] text-white shadow-sm hover:brightness-110 active:scale-95"
-            >
-              <span className="text-[10px] font-bold">◀</span>
-            </button>
-            <button
-              type="button"
-              title="Forward"
-              className="grid h-[22px] w-[22px] place-items-center rounded-full border border-sky-300/40 bg-gradient-to-b from-sky-400/50 to-sky-600/50 text-white/60 shadow-sm"
-              disabled
-            >
-              <span className="text-[10px] font-bold">▶</span>
-            </button>
-          </div>
-
-          {/* Breadcrumb address bar */}
-          <div
-            className={`flex items-center gap-1.5 flex-1 rounded-[4px] border px-2 py-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)] ${
-              night
-                ? 'border-sky-500/30 bg-black/45 text-sky-200'
-                : 'border-sky-300/70 bg-white/95 text-slate-800'
-            }`}
-          >
-            <span className="h-3.5 w-3.5 [&>svg]:h-3.5 [&>svg]:w-3.5 opacity-80">
-              <AppIcon name={win.icon} />
-            </span>
-            <span className="opacity-60 text-[10px]">Computer</span>
-            <span className="opacity-40 text-[9px]">▸</span>
-            <span className="font-semibold text-[11px] truncate">{win.title}</span>
-          </div>
-        </div>
-
-        {/* Vista Command Bar Actions */}
-        <div className="flex items-center gap-2.5 px-1 font-medium opacity-85">
-          <span className="cursor-pointer hover:underline hover:text-sky-500 transition-colors">Organize ▾</span>
-          <span className="cursor-pointer hover:underline hover:text-sky-500 transition-colors">Views ▾</span>
-          <span className="hidden sm:inline cursor-pointer hover:underline hover:text-sky-500 transition-colors">Properties</span>
         </div>
       </div>
 
@@ -345,13 +270,8 @@ function WinBtn({
         e.stopPropagation();
         onClick();
       }}
-      className={`relative grid h-[22px] w-[30px] place-items-center rounded-[4px] border shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-all active:scale-95 ${
-        night
-          ? 'border-[#67C3EA]/40 bg-gradient-to-b from-[#2E5B8E]/85 to-[#16365C]/85 text-[#BBDFF7] hover:from-[#3D74B4] hover:shadow-[0_0_10px_rgba(100,185,255,0.6)]'
-          : 'border-white/80 bg-gradient-to-b from-white/95 to-[#D3E8F8]/90 text-[#254A6E] hover:from-white hover:shadow-[0_0_10px_rgba(255,255,255,0.8)]'
-      }`}
+      className="aero-caption-btn"
     >
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 top-0 h-[8px] rounded-t-[3px] bg-gradient-to-b from-white/80 to-transparent" />
       <span className="relative z-10">{children}</span>
     </button>
   );

@@ -14,31 +14,31 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     id: 'programming',
     title: 'Programming',
-    blurb: 'The core languages',
+    blurb: 'Languages I use most',
     skills: ['Python', 'Java', 'C / C++', 'JavaScript / TypeScript'],
   },
   {
     id: 'aiml',
     title: 'AI / ML',
-    blurb: 'Where most of the research energy goes',
+    blurb: 'Most of my research sits here',
     skills: ['Machine Learning', 'Deep Learning', 'Computer Vision', 'LLMs', 'RAG'],
   },
   {
     id: 'software',
     title: 'Software',
-    blurb: 'What I build and ship with',
+    blurb: 'Tools I build with',
     skills: ['React', 'FastAPI', 'Flask', 'MySQL', 'Git', 'Linux'],
   },
   {
     id: 'quantum',
     title: 'Quantum',
-    blurb: 'The deep-space module',
+    blurb: 'Quantum tools and QKD',
     skills: ['Qiskit', 'Quantum Simulation', 'QKD'],
   },
   {
     id: 'creative',
     title: 'Creative',
-    blurb: 'The other half of the brain',
+    blurb: 'Photo, film and creative coding',
     skills: ['Photography', 'Filmmaking', 'DaVinci Resolve', 'Spline', 'Creative Coding'],
   },
 ];

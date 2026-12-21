@@ -17,6 +17,12 @@ export type Project = {
   demo: string | null;
   featured: boolean;
   special?: 'pixelator';
+  /** Honest one-line limitation, shown in the editorial showcase. */
+  limitation?: string;
+  summary?: string;
+  challenge?: string;
+  how?: string[];
+  outcome?: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -25,7 +31,7 @@ export const PROJECTS: Project[] = [
     title: 'Defi Risk Checker',
     status: 'PROJECT',
     category: 'DeFi · Risk',
-    description: 'A project related to checking risk in decentralized finance.',
+    description: 'A project for checking risk in decentralised finance.',
     technologies: ['DeFi', 'Risk Analysis'],
     github: null,
     demo: null,
@@ -36,18 +42,24 @@ export const PROJECTS: Project[] = [
     title: 'RoadPulse',
     status: 'PROJECT',
     category: 'AI · Smart City',
-    description: 'A fully functional, AI-powered smart city road incident reporting platform.',
+    description:
+      'A web app for reporting road problems. Reports are sorted and shown on a map so they can be followed up.',
     technologies: ['AI', 'Full Stack', 'Smart City'],
-    github: 'https://github.com/himeshsoni704',
+    github: 'https://github.com/himeshsoni704/RoadPulse',
     demo: null,
     featured: true,
+    limitation: 'I have not measured detection accuracy, so I am not claiming a number for it.',
+    summary: 'Report a road problem, sort it, and track it on a map.',
+    challenge: 'Road reports often end up in chat threads, where nobody can track what happened to them.',
+    how: ['A report comes in through the app.', 'It is triaged and placed on a map.', 'Its status can then be tracked in one place.'],
+    outcome: 'The reporting pipeline works. Detection accuracy has not been validated yet.',
   },
   {
     id: 'finteach',
     title: 'FinTeach',
     status: 'PRIVATE',
     category: 'Bank Security',
-    description: 'A tool related to bank security.',
+    description: 'A bank-security tool. Private for now.',
     technologies: ['Security', 'Banking'],
     github: null,
     demo: null,
@@ -58,18 +70,24 @@ export const PROJECTS: Project[] = [
     title: 'Indoor RF Simulator',
     status: 'PUBLIC',
     category: 'Simulation · RF',
-    description: 'An indoor radio-frequency simulator.',
-    technologies: ['RF', 'Simulation'],
+    description:
+      'A simulator that estimates how Wi-Fi signal strength drops indoors. Place a source and see which areas get weak coverage.',
+    technologies: ['RF Propagation', 'Path-Loss Modelling', 'Simulation'],
     github: 'https://github.com/himeshsoni704/indoor_rf_simulator',
     demo: null,
-    featured: false,
+    featured: true,
+    limitation: 'This is a model, not a measurement. I have not checked it against real hardware on site.',
+    summary: 'Estimate indoor signal coverage before placing hardware.',
+    challenge: 'Indoor coverage is hard to guess. Walls and distance change the signal a lot.',
+    how: ['Place a signal source in the space.', 'The simulator applies a path-loss model.', 'Weak-coverage areas show up on the plan.'],
+    outcome: 'The simulator runs. It has not been validated against on-site measurements.',
   },
   {
     id: 'pixelator',
     title: 'Pixelator',
     status: 'PUBLIC',
     category: 'Creative Coding · Image Processing',
-    description: 'An image pixelating application.',
+    description: 'Turns an image into pixel art.',
     technologies: ['JavaScript', 'Image Processing'],
     github: 'https://github.com/himeshsoni704',
     demo: null,
@@ -78,15 +96,20 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'terminalai',
-    title: 'TerminalAI',
+    title: 'terminalAi',
     status: 'PUBLIC',
     category: 'Local AI · Linux',
     description:
-      'A local Linux terminal AI bot. It explores using local AI to interact with and assist with Linux terminal commands.',
-    technologies: ['Linux', 'Local AI', 'Terminal'],
-    github: 'https://github.com/himeshsoni704',
+      'An AI assistant that runs in the Linux terminal. It uses a local Ollama model and ChromaDB memory, so it does not need a cloud service or an API key.',
+    technologies: ['Ollama', 'ChromaDB', 'Local LLM', 'Linux Terminal'],
+    github: 'https://github.com/himeshsoni704/terminalAi',
     demo: null,
     featured: true,
+    limitation: 'I have not benchmarked it. It works locally; I do not have performance numbers for it.',
+    summary: 'A local AI assistant for the Linux terminal.',
+    challenge: 'Most AI assistants need a cloud service. I wanted one that runs on my own machine.',
+    how: ['You type a prompt in the terminal.', 'A local Ollama model proposes a command.', 'The command runs, the output is read back, and ChromaDB keeps local memory.'],
+    outcome: 'It works as a local agent. I have not benchmarked it.',
   },
   {
     id: 'cogmap',
@@ -105,7 +128,7 @@ export const PROJECTS: Project[] = [
     status: 'ONGOING',
     category: 'Hardware · Sensing',
     description:
-      'A hardware/sensing project involving ESP32 and Wi-Fi Channel State Information for motion detection.',
+      'An ESP32 project that uses Wi-Fi Channel State Information to detect motion. Still in progress.',
     technologies: ['ESP32', 'Wi-Fi CSI', 'Sensing'],
     github: null,
     demo: null,
@@ -116,7 +139,7 @@ export const PROJECTS: Project[] = [
     title: 'Crypto Arbitrager',
     status: 'PUBLIC',
     category: 'Crypto',
-    description: 'A crypto arbitrage project.',
+    description: 'A small crypto arbitrage project.',
     technologies: ['Crypto', 'Arbitrage'],
     github: 'https://github.com/himeshsoni704',
     demo: null,
@@ -128,7 +151,7 @@ export const PROJECTS: Project[] = [
     status: 'ONGOING',
     category: 'AI · FinTech',
     description:
-      'An AI-assisted system for analyzing invoice data and checking readiness against UAE e-invoicing requirements.',
+      'A system that checks invoice data against UAE e-invoicing requirements and flags gaps. Still in progress.',
     technologies: [
       'AI / LLMs',
       'FastAPI',
@@ -151,7 +174,7 @@ export const PROJECTS: Project[] = [
     status: 'ONGOING',
     category: 'Document Intelligence',
     description:
-      'Document-processing and automation project involving OCR / extraction, structured information, validation, discrepancy detection and workflow automation.',
+      'A document-processing project: OCR extraction, validation, and discrepancy checks for letters of credit. Still in progress.',
     technologies: ['OCR / Extraction', 'Structured Information', 'Validation', 'Discrepancy Detection', 'Workflow Automation'],
     github: null,
     demo: null,
