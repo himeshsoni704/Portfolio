@@ -5,11 +5,33 @@ import logging
 import numpy as np
 import PIL.Image as Image
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from PIL import ImageOps
 from skimage.segmentation import slic
 from sklearn.cluster import KMeans
 
+from config import settings
+
 logger = logging.getLogger(__name__)
 router = APIRouter()
+ALLOWED_FORMATS = ('JPEG', 'PNG', 'WEBP', 'GIF', 'BMP')
+MAX_WIDTH, MAX_HEIGHT = 1000, 2000  # processing size
+
+
+def open_checked(data: bytes) -> Image.Image:
+    """Check real format and dimensions from the header before decoding any pixels."""
+    try:
+        image = Image.open(io.BytesIO(data), formats=ALLOWED_FORMATS)
+        width, height = image.size
+    except Exception:
+        raise HTTPException(status_code=400, detail='Unsupported or unreadable image. Use JPEG, PNG, WEBP, GIF or BMP.')
+    if max(width, height) > settings.max_image_side or width * height > settings.max_image_pixels:
+        raise HTTPException(status_code=413, detail='Image dimensions are too large.')
+    try:
+        image.load()
+    except Exception:
+        raise HTTPException(status_code=400, detail='That image file is damaged.')
+    return ImageOps.exif_transpose(image).convert('RGB')
 
 
 def hex_to_rgb(hex_color: str):
@@ -89,25 +111,30 @@ async def pixelate(
     palette_type: str = Form('auto'),
     custom_colors: list[str] = Form([]),
 ):
-    data = await file.read()
+    data = await file.read(settings.max_upload_bytes + 1)
+    await file.close()
     if not data:
         raise HTTPException(status_code=400, detail='No file uploaded')
+    if len(data) > settings.max_upload_bytes:
+        raise HTTPException(status_code=413, detail='File is too large.')
+    return await run_in_threadpool(process, data, mode, pixel_size, palette_type, custom_colors)
 
-    try:
-        image = Image.open(io.BytesIO(data))
-    except Exception:
-        raise HTTPException(status_code=400, detail='Could not read that image file')
 
-    # resize very wide images, same as the original app.py
-    if image.width > 1000:
-        new_height = int(1000 * image.height / image.width)
-        image = image.resize((1000, new_height), resample=Image.LANCZOS)
+def process(data: bytes, mode: str, pixel_size: int, palette_type: str, custom_colors: list[str]) -> dict:
+    image = open_checked(data)
+
+    # shrink very wide (as the original app.py did) or very tall images
+    if image.width > MAX_WIDTH or image.height > MAX_HEIGHT:
+        image.thumbnail((MAX_WIDTH, MAX_HEIGHT), Image.LANCZOS)
 
     pixel_size = max(1, min(25, pixel_size))
 
     # palette selection
     if palette_type == 'custom':
-        rgbs = [hex_to_rgb(c) for c in custom_colors if c]
+        try:
+            rgbs = [hex_to_rgb(c) for c in custom_colors[:16] if c]
+        except ValueError:
+            raise HTTPException(status_code=400, detail='Colours must be written like #aabbcc')
         if not rgbs:
             raise HTTPException(status_code=400, detail='Custom palette selected but no colors provided')
         swatches = np.array(rgbs, dtype=np.float64)[:16]

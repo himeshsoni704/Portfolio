@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────
 // PROJECTS — things Himesh built. Content supplied by Himesh.
 // Nothing here is invented: statuses are exact, missing links
-// stay missing, CogMap's description stays "coming soon".
+// stay missing, descriptions match the public repositories.
 // ───────────────────────────────────────────────────────────
 
 export type ProjectStatus = 'PROJECT' | 'PUBLIC' | 'PRIVATE' | 'ONGOING';
@@ -31,9 +31,9 @@ export const PROJECTS: Project[] = [
     title: 'Defi Risk Checker',
     status: 'PROJECT',
     category: 'DeFi · Risk',
-    description: 'A project for checking risk in decentralised finance.',
-    technologies: ['DeFi', 'Risk Analysis'],
-    github: null,
+    description: 'Scores wallet risk with a small quantum support vector classifier and explains the score. The demo uses synthetic wallet data.',
+    technologies: ['Python', 'FastAPI', 'Quantum SVC', 'SHAP'],
+    github: 'https://github.com/himeshsoni704/Defi-risk-checker',
     demo: null,
     featured: true,
   },
@@ -88,8 +88,8 @@ export const PROJECTS: Project[] = [
     status: 'PUBLIC',
     category: 'Creative Coding · Image Processing',
     description: 'Turns an image into pixel art.',
-    technologies: ['JavaScript', 'Image Processing'],
-    github: 'https://github.com/himeshsoni704',
+    technologies: ['Python', 'Pillow', 'scikit-image', 'scikit-learn'],
+    github: 'https://github.com/himeshsoni704/Pixelator',
     demo: null,
     featured: true,
     special: 'pixelator',
@@ -115,10 +115,10 @@ export const PROJECTS: Project[] = [
     id: 'cogmap',
     title: 'CogMap',
     status: 'PUBLIC',
-    category: 'Coming Soon',
-    description: '[Description coming soon]',
-    technologies: [],
-    github: 'https://github.com/himeshsoni704',
+    category: 'Design · Traffic',
+    description: 'A design for a dashboard that estimates drivers\' cognitive load at junctions. The public repository holds design documents only.',
+    technologies: ['System design'],
+    github: 'https://github.com/himeshsoni704/cogMap',
     demo: null,
     featured: false,
   },
@@ -130,7 +130,7 @@ export const PROJECTS: Project[] = [
     description:
       'An ESP32 project that uses Wi-Fi Channel State Information to detect motion. Still in progress.',
     technologies: ['ESP32', 'Wi-Fi CSI', 'Sensing'],
-    github: null,
+    github: 'https://github.com/himeshsoni704/esp32-csi-motion-radar',
     demo: null,
     featured: true,
   },
@@ -139,9 +139,9 @@ export const PROJECTS: Project[] = [
     title: 'Crypto Arbitrager',
     status: 'PUBLIC',
     category: 'Crypto',
-    description: 'A small crypto arbitrage project.',
-    technologies: ['Crypto', 'Arbitrage'],
-    github: 'https://github.com/himeshsoni704',
+    description: 'A browser tool that searches multi-hop conversion paths for arbitrage. Simulation only.',
+    technologies: ['TypeScript', 'React', 'Vite'],
+    github: 'https://github.com/himeshsoni704/crypto-arbitrager',
     demo: null,
     featured: false,
   },
@@ -176,7 +176,7 @@ export const PROJECTS: Project[] = [
     description:
       'A document-processing project: OCR extraction, validation, and discrepancy checks for letters of credit. Still in progress.',
     technologies: ['OCR / Extraction', 'Structured Information', 'Validation', 'Discrepancy Detection', 'Workflow Automation'],
-    github: null,
+    github: 'https://github.com/himeshsoni704/LetterOfCredit',
     demo: null,
     featured: true,
   },

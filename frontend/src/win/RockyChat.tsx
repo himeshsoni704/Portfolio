@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, X } from 'lucide-react';
+import { useRocky } from '../lib/useRocky';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const SUGGESTIONS = [
   'Who is Himesh?',
@@ -13,13 +13,7 @@ const SUGGESTIONS = [
   'What is currently ongoing?',
 ];
 
-type Msg = { role: 'user' | 'rocky'; text: string; source?: 'llm' | 'demo' };
-
-const GREETING: Msg = {
-  role: 'rocky',
-  text: "Amaze. You're looking around. I'm Rocky — I live on this site and I know a few things about Himesh. Ask me.",
-  source: 'demo',
-};
+const GREETING = "Amaze. You're looking around. I'm Rocky. I live on this site and I know a few things about Himesh. Ask me.";
 
 // Portrait = the real-model ball sprite, same Rocky as everywhere else.
 // Animated: the ball rolls/bobs continuously (CSS in index.css) and
@@ -94,58 +88,20 @@ function Portrait({
 // information about Himesh.
 // ─────────────────────────────────────────────────────────────
 
-export default function RockyChat() {
+export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([GREETING]);
-  const [typing, setTyping] = useState(false);
+  const { messages, typing, send: ask, clear, cancel, fromNotes, remember, toggleRemember } = useRocky(desktop, GREETING);
   const [input, setInput] = useState('');
   const [wave, setWave] = useState(false);
-  const sessionRef = useRef(`s-${Math.random().toString(36).slice(2)}-${Date.now()}`);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Local demo fallback — used when backend is offline
-  const localDemo = (msg: string): string => {
-    const m = msg.toLowerCase();
-    if (/who is himesh|about himesh/.test(m)) return 'Himesh Soni. Third-year CS student at BITS Pilani Dubai Campus. He builds things he is curious about — AI, quantum, fintech, creative coding. Amaze.';
-    if (/project|built|build/.test(m)) return 'Projects: RoadPulse, Defi Risk Checker, Indoor RF Simulator, Pixelator, TerminalAI, CogMap, ESP32 CSI Motion Radar, and more. Amaze.';
-    if (/research|qkd|quantum/.test(m)) return 'Research: QKD + ML Eve detection, ML for scheduling, reliability-aware vision for diabetic retinopathy grading. All ongoing — no final conclusions yet. Honest science.';
-    if (/pixelator|pixel/.test(m)) return 'An image pixelating app. Grid sampling or organic SLIC segmentation. It actually runs inside this portfolio — open the Experiments app.';
-    if (/contact|email|reach|hire/.test(m)) return 'Email: himeshsoni704@gmail.com · GitHub: github.com/himeshsoni704 · LinkedIn: himesh-soni · Instagram @hx.cr3';
-    if (/skill|language|stack/.test(m)) return 'Python, Java, C/C++, JS/TS, React, FastAPI. AI/ML, Computer Vision, Qiskit, DaVinci Resolve. Amaze.';
-    if (/photo|camera|film/.test(m)) return 'He enjoys photography and filmmaking — involved with Reflexions Photography & Videography Club at BITS Dubai. NOT a videographer. His words.';
-    if (/hello|hi|hey/.test(m)) return 'Amaze. Hello. I am Rocky. Ask me about Himesh — projects, research, or his random experiments.';
-    if (/rock|are you/.test(m)) return 'Finally. Someone asks the important questions. Yes — a rock living inside a computer.';
-    return 'I do not know this yet. Himesh has not told me.';
+  const send = (text: string) => {
+    if (!text.trim() || typing) return;
+    setInput('');
+    ask(text);
   };
-
-  const send = useCallback(
-    async (text: string) => {
-      const msg = text.trim();
-      if (!msg || typing) return;
-      setMessages((m) => [...m, { role: 'user', text: msg }]);
-      setInput('');
-      setTyping(true);
-      try {
-        const res = await fetch(`${API}/rocky`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: msg, session_id: sessionRef.current }),
-          signal: AbortSignal.timeout(4000),
-        });
-        const data = await res.json();
-        setMessages((m) => [...m, { role: 'rocky', text: data.reply, source: data.source }]);
-      } catch {
-        // Backend offline — fall back to local demo replies
-        const reply = localDemo(msg);
-        setMessages((m) => [...m, { role: 'rocky', text: reply, source: 'demo' }]);
-      } finally {
-        setTyping(false);
-      }
-    },
-    [typing]
-  );
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -259,7 +215,7 @@ export default function RockyChat() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: open ? 0 : 1, y: open ? 16 : 0, pointerEvents: open ? 'none' : 'auto' }}
         transition={{ delay: open ? 0 : 0.9, duration: 0.45 }}
-        className="fixed bottom-5 right-5 z-[150] flex items-center gap-3 text-left"
+        className={`fixed ${desktop ? 'bottom-[60px]' : 'bottom-5'} right-5 z-[150] flex items-center gap-3 text-left`}
         style={{ filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.55))' }}
       >
         <span
@@ -324,6 +280,15 @@ export default function RockyChat() {
               </div>
               <button
                 type="button"
+                data-testid="rocky-chat-clear"
+                onClick={clear}
+                className="font-mono2 ml-auto mr-2 h-8 px-2 text-[9px] uppercase tracking-[0.2em] hover:bg-white/[0.07]"
+                style={{ border: '1px solid var(--steel, #35383D)', color: 'var(--silver, #A2A7AD)' }}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
                 data-testid="rocky-chat-close"
                 onClick={() => { setOpen(false); triggerRef.current?.focus(); }}
                 aria-label="Close Rocky chat"
@@ -356,20 +321,25 @@ export default function RockyChat() {
                           }
                     }
                   >
-                    {m.text.replace(/\*\*/g, '')}
-                    {m.role === 'rocky' && m.source && (
-                      <span
-                        className="font-mono2 mt-1.5 block text-[8px] uppercase tracking-[0.26em]"
-                        style={{ color: 'var(--silver, #A2A7AD)', opacity: 0.75 }}
-                      >
-                        {m.source === 'llm' ? 'Live AI' : 'Demo mode'}
+                    <span className="whitespace-pre-line break-words">{m.text}</span>
+                    {!!m.sources?.length && (
+                      <span className="mt-1.5 block text-[11px] opacity-70" data-testid="rocky-sources">Source: {m.sources.join('; ')}</span>
+                    )}
+                    {m.notice && <span className="mt-1.5 block text-[11px] italic opacity-70">{m.notice}</span>}
+                    {m.label && (
+                      <span className="font-mono2 mt-1.5 block text-[8px] uppercase tracking-[0.26em] opacity-70">{m.label}</span>
+                    )}
+                    {m.retry && i === messages.length - 1 && !typing && (
+                      <span className="mt-2 flex gap-4 text-[12px] font-semibold underline">
+                        <button type="button" onClick={() => send(m.retry!)}>Retry</button>
+                        <button type="button" onClick={() => fromNotes(m.retry!)}>Answer from portfolio notes</button>
                       </span>
                     )}
                   </div>
                 </div>
               ))}
               {typing && (
-                <div className="flex items-end gap-2" aria-label="Rocky is typing">
+                <div className="flex items-end gap-2" role="status" aria-label="Rocky is typing">
                   <Portrait size={26} />
                   <div
                     className="px-4 py-3"
@@ -385,6 +355,7 @@ export default function RockyChat() {
                       ))}
                     </div>
                   </div>
+                  <button type="button" data-testid="rocky-chat-cancel" onClick={cancel} className="text-[12px] underline opacity-80">Cancel</button>
                 </div>
               )}
             </div>
@@ -440,12 +411,13 @@ export default function RockyChat() {
                 <Send className="h-4 w-4" />
               </button>
             </form>
-            <p
-              className="font-mono2 pb-2.5 text-center text-[8px] uppercase tracking-[0.26em]"
-              style={{ color: 'var(--silver, #A2A7AD)', opacity: 0.7 }}
-            >
-              Rocky only knows what Himesh put in his knowledge base
-            </p>
+            <div className="px-3 pb-2.5 text-[10px] leading-snug" style={{ color: 'var(--silver, #A2A7AD)' }} data-testid="rocky-privacy">
+              <p>Messages may be processed by Google Gemini and a separate safety model. The server keeps recent messages in memory for up to an hour and does not save the conversation. Please do not share personal details.</p>
+              <label className="mt-1 flex cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={remember} onChange={(e) => toggleRemember(e.target.checked)} />
+                Remember topics and answer length for 30 days
+              </label>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

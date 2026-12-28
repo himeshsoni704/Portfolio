@@ -247,7 +247,6 @@ export default function Explorer({ startNodeId }: { startNodeId: string }) {
           <div className="grid h-full place-items-center text-center">
             <div>
               <p className={`text-[14px] font-medium ${mgr.night ? 'text-[#D8EAF8]' : 'text-[#3D6285]'}`}>This folder is empty.</p>
-              <p className="mt-1 font-mono text-[9px] tracking-[0.25em] text-[#7FA5C4]">NO TRACK LOADED — [ADD MUSIC]</p>
               <button
                 data-testid="explorer-open-media-player"
                 onClick={() => mgr.open({ id: 'media-player', title: 'Himesh Media Player', icon: 'media', w: 580, h: 460, render: () => <MediaPlayerApp /> })}
@@ -697,7 +696,7 @@ export function PhotoViewerApp({ images, startIdx }: { images: FSNode[]; startId
 }
 
 export function MediaPlayerApp() {
-  const nudge = () => toast('No track loaded — [ADD MUSIC]');
+  const nudge = () => toast('The music library is empty');
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-[#12283E]/97 to-[#0A1B2C]/97 text-white" data-testid="app-media-player">
       <div className="flex items-center gap-1 border-b border-white/12 px-3 py-2">
@@ -715,7 +714,7 @@ export function MediaPlayerApp() {
             <Play className="absolute inset-0 m-auto h-9 w-9 text-white/80" />
           </div>
           <p className="mt-5 text-[15px] font-semibold text-white/95">No track loaded</p>
-          <p className="mt-1 text-[12px] text-white/50">[ADD MUSIC]</p>
+          <p className="mt-1 text-[12px] text-white/50">The library is empty</p>
           <p className="mt-3 font-mono text-[9px] tracking-[0.25em] text-white/40">—:— / —:—</p>
         </div>
       </div>

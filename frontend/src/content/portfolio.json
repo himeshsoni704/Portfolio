@@ -1,0 +1,989 @@
+{
+ "sections": [
+  {
+   "title": "Reliability-Aware Diabetic Retinopathy Screening",
+   "details": [
+    {
+     "title": "Problem",
+     "text": "A blurred, dark or badly centred fundus photograph still gets a confident grade from a grading model."
+    },
+    {
+     "title": "Motivation",
+     "text": "A case that is likely to be wrong should go to a person or be retaken, not be silently mis-graded."
+    },
+    {
+     "title": "Objective",
+     "text": "Which signal best predicts that the grader is about to be wrong: image quality, model uncertainty, or a model trained to predict the grader's own errors?"
+    },
+    {
+     "title": "Contribution",
+     "text": "I wrote the pipeline in my repository: data preparation, training, calibration, deferral policies and tests."
+    },
+    {
+     "title": "Methodology",
+     "text": "Deferral policies are compared at matched coverage (random, confidence, test-time-augmentation entropy, quality, combined and learned signals, and an oracle bound) using AUGRC and risk-coverage curves. Partitions are grouped by patient so both eyes stay together."
+    },
+    {
+     "title": "Architecture",
+     "text": "A fundus photo goes to a quality assessor, a degradation estimator covering eight defect families, and a grader ensemble with five-grade and referable heads. An error checker combines them into accept, review or retake."
+    },
+    {
+     "title": "Implementation",
+     "text": "ResNet-50, ViT-B/16 and RETFound-MAE backbone options, per-seed temperature calibration, test-time augmentation and ensemble averaging."
+    },
+    {
+     "title": "Experimental setup",
+     "text": "Designed for EyePACS photographs with EyeQ quality labels, with external evaluation on a supplied cohort file."
+    },
+    {
+     "title": "Results",
+     "text": "A CPU smoke run on generated images exercises the whole pipeline. No benchmark or clinical results are claimed."
+    },
+    {
+     "title": "Limitations",
+     "text": "Not yet verified on real retinal cohorts, five-seed training or the official RETFound checkpoint. Synthetic degradations only model real acquisition defects. This is not a medical device."
+    },
+    {
+     "title": "Progress",
+     "text": "Code implemented and smoke-tested."
+    },
+    {
+     "title": "Next steps",
+     "text": "A first pilot on real data, then reproducing a paired lesion-centred blur experiment inside this pipeline."
+    }
+   ],
+   "id": "retinopathy",
+   "group": "current",
+   "lab": "yes",
+   "category": "projects",
+   "status": "Pipeline implemented, tested on synthetic data only",
+   "tech": [
+    "Python",
+    "PyTorch",
+    "ResNet-50",
+    "ViT-B/16",
+    "RETFound-MAE",
+    "Logistic regression"
+   ],
+   "repo": "https://github.com/himeshsoni704/retinopathy",
+   "keywords": [
+    "retinopathy",
+    "retinal",
+    "fundus",
+    "diabetic",
+    "medical",
+    "deferral"
+   ],
+   "summary": "Investigating how localized optical degradation and image quality affect diabetic retinopathy grading, risk estimation and prediction deferral.",
+   "file": "active_projects.md"
+  },
+  {
+   "title": "ML-Based Quantum Communication Monitoring",
+   "details": [
+    {
+     "title": "Problem",
+     "text": "Ordinary channel noise and an eavesdropper both raise errors, and a classifier can look accurate by memorising the simulation."
+    },
+    {
+     "title": "Motivation",
+     "text": "How would we know a detector learned the attack and not the distribution it was generated from?"
+    },
+    {
+     "title": "Objective",
+     "text": "Can ML or DL detectors separate attacked sessions from honest noisy ones, and does that carry across protocols and unseen attack strengths?"
+    },
+    {
+     "title": "Contribution",
+     "text": "I built the simulators, features, leakage audit, detectors and write-ups in my repository."
+    },
+    {
+     "title": "Methodology",
+     "text": "BB84 (prepare and measure), BKM07 (semi-quantum, round trip) and E91 (entanglement based, CHSH) are simulated under several eavesdropping strategies. An eight-test leakage audit runs before any model is trusted, followed by feature ablations and generalisation splits."
+    },
+    {
+     "title": "Architecture",
+     "text": "Protocol and channel conditions feed a Monte Carlo simulation, then session features (error rates, decoy-state estimators, timing, CHSH), the leakage audit, and classical or deep detectors."
+    },
+    {
+     "title": "Implementation",
+     "text": "KNN, logistic regression, random forest, SVM, gradient boosting, isolation forest and a PyTorch sequence model over event windows."
+    },
+    {
+     "title": "Experimental setup",
+     "text": "Fibre channel parameters are anchored to published experiments; E91 uses a Werner-state density matrix. Main datasets use 2,000 usable key observations per session."
+    },
+    {
+     "title": "Results",
+     "text": "No headline number is claimed. The leakage audit found real bugs that were fixed. Historical internal runs need re-confirmation on current code. A universal improvement of deep models over ML baselines has not been established."
+    },
+    {
+     "title": "Limitations",
+     "text": "Individual attacks only, no finite-key security analysis, no detector-side attacks, small datasets, and no quantum hardware. This makes no security claim."
+    },
+    {
+     "title": "Progress",
+     "text": "Code is being organised and a paper is being written; it is not published."
+    },
+    {
+     "title": "Next steps",
+     "text": "Re-run historical comparisons on the current code."
+    }
+   ],
+   "id": "qkd",
+   "group": "current",
+   "lab": "yes",
+   "category": "projects",
+   "status": "Research code under development; simulation only",
+   "tech": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "Monte Carlo simulation",
+    "Qiskit"
+   ],
+   "repo": "https://github.com/himeshsoni704/QuantumKeyDistribution",
+   "keywords": [
+    "qkd",
+    "quantum key distribution",
+    "bb84",
+    "bkm07",
+    "e91",
+    "eavesdropping",
+    "eve",
+    "qber",
+    "quantum communication"
+   ],
+   "summary": "Exploring machine-learning approaches to identifying anomalous behaviour and potential eavesdropping in simulated BB84, BKM07 and E91 quantum key distribution protocols.",
+   "file": "active_projects.md"
+  },
+  {
+   "title": "Compute-Aware Selective Vision Refinement",
+   "details": [
+    {
+     "title": "Problem",
+     "text": "Running full resolution everywhere wastes compute, and refining the wrong tile can make it worse."
+    },
+    {
+     "title": "Motivation",
+     "text": "Extra computation should only be spent where it is expected to help."
+    },
+    {
+     "title": "Objective",
+     "text": "Can a model predict, per tile, whether refinement will correct more pixels than it damages, before spending the compute?"
+    },
+    {
+     "title": "Contribution",
+     "text": "I wrote the pipeline, selector, routing policies, configurations and tests in my repository."
+    },
+    {
+     "title": "Methodology",
+     "text": "A coarse SegFormer-B0 pass produces probabilities and features. A small selector chooses skip, low or high refinement per tile, predicting correction, damage and class confusion."
+    },
+    {
+     "title": "Architecture",
+     "text": "Three SegFormer-B0 networks (coarse, low, high) with coarse-context conditioning, plus an MLP selector."
+    },
+    {
+     "title": "Implementation",
+     "text": "Staged training with held-out selector data, threshold calibration, optional refinement budgets and ablation switches."
+    },
+    {
+     "title": "Experimental setup",
+     "text": "DeepGlobe land cover, six classes, 81 images at 2448 by 2448, on an RTX 4500 Ada."
+    },
+    {
+     "title": "Results",
+     "text": "One recorded run reached 0.6598 mIoU, with 12.46M pixels corrected and 10.02M damaged out of 485M valid. It is not a benchmark claim, and it predates the current research revision."
+    },
+    {
+     "title": "Limitations",
+     "text": "No coarse-only or all-high comparison table yet, rangeland is a weak class, one run only, and novelty is not claimed."
+    },
+    {
+     "title": "Progress",
+     "text": "Research extensions pass tests on synthetic data."
+    },
+    {
+     "title": "Next steps",
+     "text": "Baseline ablations, several seeds and confidence intervals."
+    }
+   ],
+   "id": "selective-refinement",
+   "group": "current",
+   "lab": "yes",
+   "category": "projects",
+   "status": "One recorded run; research extensions untested on real data",
+   "tech": [
+    "Python",
+    "PyTorch",
+    "SegFormer-B0",
+    "Transformers"
+   ],
+   "repo": "https://github.com/himeshsoni704/selective-refinement-segmentation",
+   "keywords": [
+    "computer vision",
+    "segmentation",
+    "segformer",
+    "refinement",
+    "patch",
+    "tile",
+    "satellite",
+    "efficient",
+    "compute"
+   ],
+   "summary": "A segmentation pipeline that picks uncertain or difficult image tiles for more expensive refinement.",
+   "file": "active_projects.md"
+  },
+  {
+   "title": "Intelligent Document Processing (LC Pre-Check)",
+   "details": [
+    {
+     "title": "Problem",
+     "text": "Date, amount, quantity, port and missing-document errors get trade documents rejected."
+    },
+    {
+     "title": "Motivation",
+     "text": "Exporters and forwarders can fix mechanical errors earlier if they are found before submission."
+    },
+    {
+     "title": "Objective",
+     "text": "Extract structured fields and validate them with deterministic rules."
+    },
+    {
+     "title": "Contribution",
+     "text": "I built the application in my repository."
+    },
+    {
+     "title": "Methodology",
+     "text": "A regular-expression parser reads SWIFT MT700 fields; a pure Python rule engine cross-checks documents without an LLM."
+    },
+    {
+     "title": "Architecture",
+     "text": "Next.js front end, FastAPI back end, a database, a document extraction service and a rule engine."
+    },
+    {
+     "title": "Implementation",
+     "text": "Extraction uses Claude Vision with a Tesseract fallback. The repository includes rule-engine and parser tests."
+    },
+    {
+     "title": "Experimental setup",
+     "text": "Sample documents and cases are included in the repository."
+    },
+    {
+     "title": "Results",
+     "text": "No extraction accuracy is claimed."
+    },
+    {
+     "title": "Limitations",
+     "text": "Advisory only; it is not a compliance certification."
+    },
+    {
+     "title": "Progress",
+     "text": "MVP."
+    },
+    {
+     "title": "Next steps",
+     "text": "Evaluation on more document sets."
+    }
+   ],
+   "id": "documents",
+   "group": "current",
+   "category": "projects",
+   "status": "MVP in active development",
+   "tech": [
+    "Python",
+    "FastAPI",
+    "SQLAlchemy",
+    "Next.js",
+    "TypeScript",
+    "Tesseract",
+    "Claude Vision"
+   ],
+   "repo": "https://github.com/himeshsoni704/LetterOfCredit",
+   "keywords": [
+    "document",
+    "letter of credit",
+    "ocr",
+    "extraction",
+    "discrepancy",
+    "swift",
+    "mt700",
+    "trade",
+    "lc"
+   ],
+   "summary": "Checks Letters of Credit and shipping documents for mechanical discrepancies before they reach a bank.",
+   "file": "active_projects.md"
+  },
+  {
+   "title": "TerminalAI",
+   "details": [],
+   "id": "terminalai",
+   "group": "selected",
+   "category": "projects",
+   "status": "Working personal tool",
+   "tech": [
+    "Python",
+    "Ollama",
+    "qwen2.5-coder",
+    "ChromaDB",
+    "MiniLM embeddings"
+   ],
+   "repo": "https://github.com/himeshsoni704/terminalAi",
+   "keywords": [
+    "terminal",
+    "linux",
+    "ollama",
+    "local ai",
+    "agent"
+   ],
+   "summary": "A local Linux assistant that proposes shell commands with a small model on your own machine and runs nothing without confirmation. It grounds answers with retrieval over notes and a system snapshot. The hard part is safety: the model's own safety check is a speed bump, not a sandbox, and it is built and tuned for Fedora.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "RoadPulse",
+   "details": [],
+   "id": "roadpulse",
+   "group": "selected",
+   "category": "projects",
+   "status": "Hackathon build, runs locally",
+   "tech": [
+    "Python",
+    "Flask",
+    "SQLite",
+    "Gemini API",
+    "Leaflet"
+   ],
+   "repo": "https://github.com/himeshsoni704/RoadPulse",
+   "keywords": [
+    "road",
+    "incident",
+    "pothole",
+    "smart city",
+    "roadpulse"
+   ],
+   "summary": "Road incident reporting from a photo and GPS position. Reports are classified with Gemini, deduplicated by distance, type and time, scored for confidence and routed to a department, with dispatch and admin views. The interesting problem is duplicate detection and trust. No accuracy is claimed without an evaluation.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "Indoor RF + Crowd Digital Twin",
+   "details": [],
+   "id": "indoor-rf",
+   "group": "selected",
+   "category": "projects",
+   "status": "Working simulator, not field validated",
+   "tech": [
+    "Python",
+    "NumPy",
+    "Matplotlib",
+    "JavaScript"
+   ],
+   "repo": "https://github.com/himeshsoni704/indoor_rf_simulator",
+   "keywords": [
+    "rf",
+    "radio",
+    "wifi coverage",
+    "lora",
+    "router",
+    "simulator"
+   ],
+   "summary": "A physics-first floorplan simulator showing why Wi-Fi fails in one room while LoRa reaches the house: Friis path loss, wall attenuation, A* crowd agents, density estimation and greedy router placement, in the browser and in Python. It is not calibrated against measured signal strength.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "DeFi Risk Checker",
+   "details": [],
+   "id": "defi",
+   "group": "selected",
+   "category": "projects",
+   "status": "Demo using synthetic wallet data",
+   "tech": [
+    "Python",
+    "FastAPI",
+    "Quantum SVC",
+    "SHAP",
+    "Gemini API",
+    "Solidity"
+   ],
+   "repo": "https://github.com/himeshsoni704/Defi-risk-checker",
+   "keywords": [
+    "defi",
+    "wallet",
+    "risk",
+    "blockchain",
+    "finance"
+   ],
+   "summary": "Scores wallet credit risk with a four-qubit quantum support vector classifier, explains each score with SHAP, summarises it with Gemini and records a Keccak256 proof of the decision on a test chain or built-in simulator. It is trained on synthetic data and is not a financial product.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "Pixelator",
+   "details": [],
+   "id": "pixelator",
+   "group": "selected",
+   "category": "projects",
+   "status": "Working, runs inside this site",
+   "tech": [
+    "Python",
+    "Pillow",
+    "NumPy",
+    "scikit-image SLIC",
+    "scikit-learn KMeans"
+   ],
+   "repo": "https://github.com/himeshsoni704/Pixelator",
+   "keywords": [
+    "pixelator",
+    "pixel art",
+    "image"
+   ],
+   "summary": "Turns a photo into pixel art with a sharp grid or shape-following segmentation, using a palette extracted from the image or chosen by hand. The interesting part is clustering the colours of segmented shapes rather than of raw pixels.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "ESP32 Wi-Fi CSI Motion Detection",
+   "details": [],
+   "id": "esp32",
+   "group": "prototype",
+   "category": "projects",
+   "status": "Exploratory prototype",
+   "tech": [
+    "ESP32",
+    "ESP-IDF",
+    "C",
+    "Python"
+   ],
+   "repo": "https://github.com/himeshsoni704/esp32-csi-motion-radar",
+   "keywords": [
+    "esp32",
+    "csi",
+    "motion",
+    "radar",
+    "sensing"
+   ],
+   "summary": "Detects movement from variations in Wi-Fi Channel State Information between a router and one ESP32, using variance thresholds. The thresholding proved noisy and router dependent.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "Crypto Arbitrager",
+   "details": [],
+   "id": "crypto",
+   "group": "prototype",
+   "category": "projects",
+   "status": "Prototype, simulation only",
+   "tech": [
+    "TypeScript",
+    "React",
+    "Vite"
+   ],
+   "repo": "https://github.com/himeshsoni704/crypto-arbitrager",
+   "keywords": [
+    "crypto",
+    "arbitrage",
+    "exchange"
+   ],
+   "summary": "A browser tool that searches multi-hop conversion paths between currencies and crypto assets using public rate APIs and a per-trade fee. It does not execute trades and claims no returns.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "CogMap (Cognitive Traffic Analysis)",
+   "details": [],
+   "id": "cogmap",
+   "group": "prototype",
+   "category": "projects",
+   "status": "Design documents only in the public repository",
+   "tech": [
+    "System design"
+   ],
+   "repo": "https://github.com/himeshsoni704/cogMap",
+   "keywords": [
+    "cogmap",
+    "traffic",
+    "cognitive load"
+   ],
+   "summary": "A design for a dashboard that estimates drivers' cognitive load from traffic features and suggests routes. The public repository holds the framework and backend structure documents, not the application code.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "Machine Learning for Scheduling Algorithms",
+   "details": [],
+   "id": "scheduling",
+   "group": "prototype",
+   "lab": "yes",
+   "category": "projects",
+   "status": "Ongoing research, no results yet",
+   "tech": [
+    "Machine learning",
+    "Benchmarking"
+   ],
+   "repo": "",
+   "keywords": [
+    "scheduling",
+    "scheduler"
+   ],
+   "summary": "How do machine-learning scheduling approaches compare with conventional strategies, and where are they actually worth it?",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "UAE e-Invoicing Gap Analyzer",
+   "details": [],
+   "id": "einvoicing",
+   "group": "prototype",
+   "category": "projects",
+   "status": "In progress, no public repository",
+   "tech": [
+    "FastAPI",
+    "PHP REST API",
+    "MySQL",
+    "CSV",
+    "Excel",
+    "XML"
+   ],
+   "repo": "",
+   "keywords": [
+    "invoice",
+    "einvoicing",
+    "e-invoicing",
+    "uae",
+    "compliance"
+   ],
+   "summary": "Analyses invoice data and checks readiness against UAE e-invoicing requirements through field mapping and validation.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "Contact details",
+   "details": [],
+   "id": "contact",
+   "email": "himeshsoni704@gmail.com",
+   "github": "https://github.com/himeshsoni704",
+   "linkedin": "https://ae.linkedin.com/in/himesh-soni-994326310",
+   "instagram": "https://www.instagram.com/hx.cr3",
+   "cv": "",
+   "summary": "Email, LinkedIn and GitHub are the ways to reach Himesh. A CV file is not published on the site yet; ask for it by email.",
+   "category": "contact",
+   "file": "contact.md"
+  },
+  {
+   "title": "Photography and filmmaking",
+   "details": [],
+   "id": "photography",
+   "summary": "Himesh experiments with cameras, photography and filmmaking, and is Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai. He describes himself as not a videographer. Editing is done in DaVinci Resolve. The pictures currently in the desktop's Photo Viewer are sample images, not his photographs. Photography is on Instagram at @hx.cr3.",
+   "category": "creative",
+   "file": "creative_work.md"
+  },
+  {
+   "title": "BITS Pilani, Dubai Campus",
+   "details": [],
+   "id": "bits",
+   "degree": "B.Tech, Computer Science",
+   "period": "2024 to present",
+   "status": "Third year",
+   "summary": "Undergraduate study in Computer Science at BITS Pilani, Dubai Campus. Programme 2024 to 2028. CGPA 9.69 out of 10. Received the Academic Excellence Award for second rank in first-year performance.",
+   "category": "education",
+   "file": "education.md"
+  },
+  {
+   "title": "ISC",
+   "details": [],
+   "id": "isc",
+   "period": "2024",
+   "status": "92.3%",
+   "summary": "Completed ISC in 2024 with 92.3%.",
+   "category": "education",
+   "file": "education.md"
+  },
+  {
+   "title": "ICSE",
+   "details": [],
+   "id": "icse",
+   "period": "2022",
+   "status": "95%",
+   "summary": "Completed ICSE in 2022 with 95%.",
+   "category": "education",
+   "file": "education.md"
+  },
+  {
+   "title": "How is this website organised?",
+   "details": [],
+   "id": "site",
+   "summary": "The landing page shows the profile, current work, selected projects, research, interests, skills, education, photography and contact details. The Vista desktop (Explore my desktop) holds the same work as apps and folders.",
+   "category": "faq",
+   "file": "faq.md"
+  },
+  {
+   "title": "Where is the CV?",
+   "details": [],
+   "id": "cv",
+   "summary": "No CV file is published on the site yet. Email Himesh to request it.",
+   "category": "faq",
+   "file": "faq.md"
+  },
+  {
+   "title": "What does Rocky store?",
+   "details": [],
+   "id": "privacy",
+   "summary": "Recent messages are held in server memory for your session only and expire after an hour of inactivity. Full conversations are not written to a database. Saved memory is off by default; if you turn it on, only topic tags and your preferred level of detail are kept, and you can delete them at any time. Messages are sent to AI providers (Google Gemini, and a separate screening model) to produce and check answers when those services are configured.",
+   "category": "faq",
+   "file": "faq.md"
+  },
+  {
+   "title": "Himesh Soni",
+   "details": [],
+   "id": "profile",
+   "headline": "Computer Science Undergraduate | AI/ML | Computer Vision | Quantum Computing",
+   "currently": "Currently exploring reliability in medical AI, machine-learning-based quantum communication monitoring and efficient visual perception systems.",
+   "motto": "I build things I'm curious about.",
+   "location": "Dubai, UAE",
+   "summary": "I am interested in building intelligent systems that combine machine learning, computer vision and computational research. My work spans research-driven experimentation, model development and practical software engineering.",
+   "category": "profile",
+   "file": "profile.md"
+  },
+  {
+   "title": "Leadership and community",
+   "details": [],
+   "id": "community",
+   "summary": "I founded Qubits, a student quantum computing club, where I am Quantum Security Head and run introductory workshops and quantum-security sessions. I am Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai.\n\nI have applied to the ETH Zurich Student Summer Research Fellowship 2027 and the University of Tokyo UTRIP 2027 programme. Both outcomes are awaited.",
+   "category": "profile",
+   "file": "profile.md"
+  },
+  {
+   "title": "Machine Learning",
+   "details": [],
+   "id": "interest-ml",
+   "topics": [
+    "Model reliability",
+    "Uncertainty",
+    "Adaptive inference",
+    "Intelligent systems"
+   ],
+   "summary": "When can a model's output be trusted, and what did it actually learn?",
+   "category": "research",
+   "file": "research.md"
+  },
+  {
+   "title": "Computer Vision",
+   "details": [],
+   "id": "interest-cv",
+   "topics": [
+    "Visual perception",
+    "Image degradation",
+    "Segmentation",
+    "Robust inference"
+   ],
+   "summary": "How perception holds up when images degrade, and where extra compute is worth spending.",
+   "category": "research",
+   "file": "research.md"
+  },
+  {
+   "title": "Quantum Computing",
+   "details": [],
+   "id": "interest-quantum",
+   "topics": [
+    "Quantum communication",
+    "Quantum key distribution",
+    "Computational monitoring",
+    "Quantum simulation"
+   ],
+   "summary": "Telling an eavesdropper apart from ordinary channel noise in simulated quantum key distribution.",
+   "category": "research",
+   "file": "research.md"
+  },
+  {
+   "title": "Intelligent Systems",
+   "details": [],
+   "id": "interest-systems",
+   "topics": [
+    "Computer architecture",
+    "Sensing",
+    "Efficient computation",
+    "Integrated systems"
+   ],
+   "summary": "Systems built to understand how things actually work, from Wi-Fi sensing to radio propagation.",
+   "category": "research",
+   "file": "research.md"
+  },
+  {
+   "title": "Programming",
+   "details": [],
+   "id": "programming",
+   "skills": [
+    "Python",
+    "C",
+    "C++",
+    "Java",
+    "JavaScript",
+    "TypeScript"
+   ],
+   "summary": "Languages used across projects and coursework.",
+   "category": "skills",
+   "file": "skills.md"
+  },
+  {
+   "title": "Machine Learning and Computer Vision",
+   "details": [],
+   "id": "ml-cv",
+   "skills": [
+    "PyTorch",
+    "scikit-learn",
+    "OpenCV"
+   ],
+   "summary": "Used in the research repositories.",
+   "category": "skills",
+   "file": "skills.md"
+  },
+  {
+   "title": "AI Systems",
+   "details": [],
+   "id": "ai-systems",
+   "skills": [
+    "LLMs",
+    "RAG",
+    "Embeddings",
+    "ChromaDB",
+    "Ollama"
+   ],
+   "summary": "Used in TerminalAI and related experiments.",
+   "category": "skills",
+   "file": "skills.md"
+  },
+  {
+   "title": "Software Development",
+   "details": [],
+   "id": "software",
+   "skills": [
+    "FastAPI",
+    "Flask",
+    "React",
+    "MySQL",
+    "Git",
+    "GitHub",
+    "Linux"
+   ],
+   "summary": "Used to build and ship applications.",
+   "category": "skills",
+   "file": "skills.md"
+  },
+  {
+   "title": "Hardware and Embedded Systems",
+   "details": [],
+   "id": "hardware",
+   "skills": [
+    "ESP32",
+    "ESP-IDF",
+    "Wi-Fi CSI"
+   ],
+   "summary": "Used in the CSI motion detection prototype.",
+   "category": "skills",
+   "file": "skills.md"
+  },
+  {
+   "title": "Quantum Computing",
+   "details": [],
+   "id": "quantum",
+   "skills": [
+    "Qiskit",
+    "Quantum simulation",
+    "QKD protocol simulation"
+   ],
+   "summary": "Used for quantum communication study and simulation.",
+   "category": "skills",
+   "file": "skills.md"
+  },
+  {
+   "title": "Creative",
+   "details": [],
+   "id": "creative",
+   "skills": [
+    "Photography",
+    "Filmmaking",
+    "DaVinci Resolve",
+    "Spline",
+    "Creative coding"
+   ],
+   "summary": "The other half of the work.",
+   "category": "skills",
+   "file": "skills.md"
+  }
+ ],
+ "intents": {
+  "comment": "Offline answers. Phrases match whole words only. Project keywords (in the .md files) are checked first.",
+  "greeting": [
+   "hi",
+   "hello",
+   "hey",
+   "hiya",
+   "good morning",
+   "good evening",
+   "good afternoon"
+  ],
+  "vague": [
+   "what is this",
+   "what is that",
+   "explain this",
+   "tell me more",
+   "more",
+   "what about it"
+  ],
+  "intents": [
+   {
+    "name": "cv",
+    "phrases": [
+     "cv",
+     "resume",
+     "curriculum vitae"
+    ],
+    "answer": "section:cv"
+   },
+   {
+    "name": "contact",
+    "phrases": [
+     "contact",
+     "email",
+     "reach",
+     "hire",
+     "linkedin",
+     "github"
+    ],
+    "answer": "section:contact"
+   },
+   {
+    "name": "privacy",
+    "phrases": [
+     "privacy",
+     "store",
+     "stored",
+     "data do you keep",
+     "remember me"
+    ],
+    "answer": "section:privacy"
+   },
+   {
+    "name": "current",
+    "phrases": [
+     "current",
+     "currently",
+     "ongoing",
+     "active",
+     "working on",
+     "right now"
+    ],
+    "answer": "group:current"
+   },
+   {
+    "name": "completed",
+    "phrases": [
+     "completed",
+     "finished",
+     "built",
+     "projects",
+     "project"
+    ],
+    "answer": "group:selected"
+   },
+   {
+    "name": "education",
+    "phrases": [
+     "study",
+     "studies",
+     "studying",
+     "education",
+     "academic",
+     "degree",
+     "university",
+     "college"
+    ],
+    "answer": "category:education"
+   },
+   {
+    "name": "skills",
+    "phrases": [
+     "skill",
+     "skills",
+     "technologies",
+     "stack",
+     "languages",
+     "programming",
+     "tools"
+    ],
+    "answer": "category:skills"
+   },
+   {
+    "name": "research",
+    "phrases": [
+     "research",
+     "interests",
+     "interested"
+    ],
+    "answer": "category:research"
+   },
+   {
+    "name": "creative",
+    "phrases": [
+     "photo",
+     "photos",
+     "photography",
+     "film",
+     "filmmaking",
+     "camera",
+     "creative"
+    ],
+    "answer": "section:photography"
+   },
+   {
+    "name": "site",
+    "phrases": [
+     "website",
+     "site",
+     "desktop",
+     "portfolio",
+     "navigate"
+    ],
+    "answer": "section:site"
+   },
+   {
+    "name": "who",
+    "phrases": [
+     "who is",
+     "about himesh",
+     "about him",
+     "himesh",
+     "who are you"
+    ],
+    "answer": "section:profile"
+   }
+  ],
+  "navigation": {
+   "OPEN_RESEARCH_LAB": [
+    "open research lab",
+    "show research lab",
+    "open the research lab"
+   ],
+   "OPEN_PROJECTS": [
+    "open projects explorer",
+    "open the projects explorer",
+    "show his completed projects",
+    "show projects"
+   ],
+   "OPEN_CREATIVE_STUDIO": [
+    "creative studio"
+   ],
+   "OPEN_CURRENT_WORK": [
+    "open current work"
+   ],
+   "OPEN_SKILLS": [
+    "open skills"
+   ],
+   "OPEN_EDUCATION": [
+    "open education",
+    "show the cv",
+    "show cv",
+    "where can i find the cv"
+   ],
+   "OPEN_EXPERIMENTS": [
+    "open experiments"
+   ],
+   "OPEN_CONTACT": [
+    "open contact",
+    "how can i contact him"
+   ]
+  }
+ }
+}

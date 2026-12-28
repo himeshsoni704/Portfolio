@@ -1,0 +1,28 @@
+{
+  "comment": "Offline answers. Phrases match whole words only. Project keywords (in the .md files) are checked first.",
+  "greeting": ["hi", "hello", "hey", "hiya", "good morning", "good evening", "good afternoon"],
+  "vague": ["what is this", "what is that", "explain this", "tell me more", "more", "what about it"],
+  "intents": [
+    {"name": "cv", "phrases": ["cv", "resume", "curriculum vitae"], "answer": "section:cv"},
+    {"name": "contact", "phrases": ["contact", "email", "reach", "hire", "linkedin", "github"], "answer": "section:contact"},
+    {"name": "privacy", "phrases": ["privacy", "store", "stored", "data do you keep", "remember me"], "answer": "section:privacy"},
+    {"name": "current", "phrases": ["current", "currently", "ongoing", "active", "working on", "right now"], "answer": "group:current"},
+    {"name": "completed", "phrases": ["completed", "finished", "built", "projects", "project"], "answer": "group:selected"},
+    {"name": "education", "phrases": ["study", "studies", "studying", "education", "academic", "degree", "university", "college"], "answer": "category:education"},
+    {"name": "skills", "phrases": ["skill", "skills", "technologies", "stack", "languages", "programming", "tools"], "answer": "category:skills"},
+    {"name": "research", "phrases": ["research", "interests", "interested"], "answer": "category:research"},
+    {"name": "creative", "phrases": ["photo", "photos", "photography", "film", "filmmaking", "camera", "creative"], "answer": "section:photography"},
+    {"name": "site", "phrases": ["website", "site", "desktop", "portfolio", "navigate"], "answer": "section:site"},
+    {"name": "who", "phrases": ["who is", "about himesh", "about him", "himesh", "who are you"], "answer": "section:profile"}
+  ],
+  "navigation": {
+    "OPEN_RESEARCH_LAB": ["open research lab", "show research lab", "open the research lab"],
+    "OPEN_PROJECTS": ["open projects explorer", "open the projects explorer", "show his completed projects", "show projects"],
+    "OPEN_CREATIVE_STUDIO": ["creative studio"],
+    "OPEN_CURRENT_WORK": ["open current work"],
+    "OPEN_SKILLS": ["open skills"],
+    "OPEN_EDUCATION": ["open education", "show the cv", "show cv", "where can i find the cv"],
+    "OPEN_EXPERIMENTS": ["open experiments"],
+    "OPEN_CONTACT": ["open contact", "how can i contact him"]
+  }
+}

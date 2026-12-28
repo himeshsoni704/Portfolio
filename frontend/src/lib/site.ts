@@ -12,7 +12,8 @@ export const SITE = {
   github: 'https://github.com/himeshsoni704',
   linkedin: 'https://ae.linkedin.com/in/himesh-soni-994326310',
   instagram: 'https://www.instagram.com/hx.cr3',
-  phone: '0567028156',
-  phoneIntl: '+971567028156',
+  cv: '', // path of a PDF in public/ (e.g. '/cv.pdf'); empty until one exists
   location: 'Dubai, UAE',
 };
+
+export const CV_REQUEST = `mailto:${SITE.email}?subject=${encodeURIComponent('CV request')}`;

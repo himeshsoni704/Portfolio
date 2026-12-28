@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import GalaxyBackdrop from '../components/GalaxyBackdrop';
+import { CV_REQUEST, SITE } from '../lib/site';
 
 // ─────────────────────────────────────────────────────────────
 // HERO — editorial v2, Nebbia Atelier glass effect adapted to
@@ -26,6 +27,7 @@ import GalaxyBackdrop from '../components/GalaxyBackdrop';
 // ─────────────────────────────────────────────────────────────
 
 const NAV = [
+  { label: 'Now', href: '#now' },
   { label: 'Work', href: '#work' },
   { label: 'Research', href: '#research' },
   { label: 'Photography', href: '#photography' },
@@ -374,6 +376,9 @@ export default function Hero() {
         </motion.p>
 
         <motion.div {...rise(0.3)} className="relative z-10 mt-12 max-w-xl">
+          <p className="font-grotesk mb-4 text-[15px] font-medium text-[var(--ice,#B8D4E5)]">
+            Computer Science Undergraduate | AI/ML | Computer Vision | Quantum Computing
+          </p>
           <p
             className="font-mono2 text-[10px] uppercase leading-[1.9] tracking-[0.24em] sm:text-[11px]"
             style={{ color: 'var(--silver, #A2A7AD)', textShadow: '0 1px 12px rgba(11,12,14,0.8)' }}
@@ -391,9 +396,12 @@ export default function Hero() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             {[
+              { label: 'Research & projects ↓', href: '#now', external: false },
+              { label: SITE.cv ? 'Download CV ↓' : 'Request CV ↗', href: SITE.cv || CV_REQUEST, external: false },
               { label: 'GitHub ↗', href: 'https://github.com/himeshsoni704', external: true },
+              { label: 'Contact ↓', href: '#contact', external: false },
               // No CV file exists in the repo yet — email instead (see report).
-              { label: 'Email ↗', href: 'mailto:himeshsoni704@gmail.com', external: false },
+              { label: 'Explore my desktop →', href: '#desktop', external: false },
             ].map((l) => (
               <a
                 key={l.label}

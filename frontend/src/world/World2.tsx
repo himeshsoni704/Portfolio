@@ -188,6 +188,14 @@ function Desktop({
     return () => window.removeEventListener('keydown', onKey);
   }, [night, setNight]);
 
+  // Rocky can ask for one of a fixed set of apps (the chat validates the action).
+  const openRef = useRef<(id: string) => void>(() => {});
+  useEffect(() => {
+    const onOpen = (e: Event) => openRef.current((e as CustomEvent<string>).detail);
+    window.addEventListener('himeshos-open', onOpen);
+    return () => window.removeEventListener('himeshos-open', onOpen);
+  }, []);
+
   const openIcon = (id: string) => {
     if (id === 'pixelator') return mgr.open({ id: 'pixelator', title: 'Pixelator', icon: 'pixelator', w: 760, h: 640, render: () => <PixelatorApp /> });
     if (id === 'resume') return mgr.open({ id: 'resume', title: 'CV — Himesh Soni', icon: 'resume', w: 680, h: 600, render: () => <ResumeApp /> });
@@ -207,6 +215,8 @@ function Desktop({
       });
     return mgr.open({ id, title: DESKTOP_ICONS.find((d) => d.id === id)?.label ?? id, icon: DESKTOP_ICONS.find((d) => d.id === id)?.icon ?? 'folder', w: 780, h: 540, render: () => <Explorer startNodeId={id} /> });
   };
+
+  openRef.current = openIcon;
 
   return (
     <div
@@ -559,7 +569,7 @@ function Desktop({
       </motion.div>
 
       {/* Rocky — floating above the desktop, bottom-right */}
-      <RockyChat />
+      <RockyChat desktop />
     </div>
   );
 }

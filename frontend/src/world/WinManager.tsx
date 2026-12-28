@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Minus, Maximize2, X } from 'lucide-react';
+import { Minus, Maximize2, Copy, X } from 'lucide-react';
 import { AppIcon, type IconKey } from '../win/icons';
 
 // ─────────────────────────────────────────────────────────────
@@ -143,6 +143,7 @@ function AeroAppWindow({ win, isActive }: { win: WinInstance; isActive: boolean 
   const [pos, setPos] = useState({ x: win.x, y: win.y });
   const mobile = window.innerWidth < 768;
   const full = mobile || win.max;
+  const [size, setSize] = useState({ w: win.w + 14, h: win.h + 14 });
 
   return (
     <motion.div
@@ -160,7 +161,7 @@ function AeroAppWindow({ win, isActive }: { win: WinInstance; isActive: boolean 
       style={
         full
           ? { left: 8, top: 8, right: 8, bottom: 62, zIndex: win.z, visibility: win.min ? 'hidden' : 'visible', transition: `visibility 0s linear ${win.min ? '0.28s' : '0s'}` }
-          : { left: pos.x, top: pos.y, width: win.w + 14, height: win.h + 14, zIndex: win.z, visibility: win.min ? 'hidden' : 'visible', transition: `visibility 0s linear ${win.min ? '0.28s' : '0s'}` }
+          : { left: pos.x, top: pos.y, width: size.w, height: size.h, zIndex: win.z, visibility: win.min ? 'hidden' : 'visible', transition: `visibility 0s linear ${win.min ? '0.28s' : '0s'}` }
       }
       onPointerDown={() => focus(win.key)}
       role="dialog"
@@ -197,8 +198,8 @@ function AeroAppWindow({ win, isActive }: { win: WinInstance; isActive: boolean 
           <WinBtn label="Minimize window" testid={`win2-${win.id}-min`} night={night} onClick={() => minimize(win.key)}>
             <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
           </WinBtn>
-          <WinBtn label="Maximize window" testid={`win2-${win.id}-max`} night={night} onClick={() => !mobile && toggleMax(win.key)}>
-            <Maximize2 className="h-3 w-3" strokeWidth={2.5} />
+          <WinBtn label={win.max ? 'Restore window' : 'Maximize window'} testid={`win2-${win.id}-max`} night={night} onClick={() => !mobile && toggleMax(win.key)}>
+            {win.max ? <Copy className="h-3 w-3" strokeWidth={2.5} /> : <Maximize2 className="h-3 w-3" strokeWidth={2.5} />}
           </WinBtn>
           
           {/* Iconic Windows Vista Glowing Red Close Button */}
@@ -223,8 +224,32 @@ function AeroAppWindow({ win, isActive }: { win: WinInstance; isActive: boolean 
       >
         {win.render()}
       </div>
+      {!full &&
+        ['e', 's', 'se'].map((dir) => (
+          <span key={dir} aria-hidden="true" className={`resize-handle resize-${dir}`} data-testid={`win2-${win.id}-resize-${dir}`} onPointerDown={(e) => startResize(e, dir)} />
+        ))}
     </motion.div>
   );
+
+  function startResize(e: React.PointerEvent, dir: string) {
+    e.preventDefault();
+    e.stopPropagation();
+    focus(win.key);
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const start = size;
+    const onMove = (ev: PointerEvent) =>
+      setSize({
+        w: dir.includes('e') ? Math.max(340, Math.min(start.w + ev.clientX - sx, window.innerWidth)) : start.w,
+        h: dir.includes('s') ? Math.max(240, Math.min(start.h + ev.clientY - sy, window.innerHeight - 60)) : start.h,
+      });
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
 
   function startDrag(e: React.PointerEvent) {
     if (full) return;

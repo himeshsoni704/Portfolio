@@ -528,3 +528,9 @@ div.aero-body-night {
 div.aero-body-night img.oxygen-icon {
   filter: invert(1) hue-rotate(180deg) brightness(0.86);
 }
+
+/* window resize handles */
+.resize-handle { position:absolute; z-index:30; touch-action:none; }
+.resize-e { top:36px; right:0; bottom:12px; width:6px; cursor:ew-resize; }
+.resize-s { left:0; right:12px; bottom:0; height:6px; cursor:ns-resize; }
+.resize-se { right:0; bottom:0; width:14px; height:14px; cursor:nwse-resize; }

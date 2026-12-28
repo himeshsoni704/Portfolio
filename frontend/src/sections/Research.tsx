@@ -197,18 +197,18 @@ export default function Research() {
                 <div className="border-r border-[var(--steel)] p-6">
                   <p className="font-grotesk text-5xl font-medium tracking-tight text-[var(--ice)] md:text-6xl">28.9%</p>
                   <p className="font-mono2 mt-3 text-[9px] uppercase leading-relaxed tracking-[0.25em] text-[var(--silver)]">
-                    Retained under blur
+                    Retained, blur on the lesion
                   </p>
                 </div>
                 <div className="p-6">
                   <p className="font-grotesk text-5xl font-medium tracking-tight md:text-6xl">97.4%</p>
                   <p className="font-mono2 mt-3 text-[9px] uppercase leading-relaxed tracking-[0.25em] text-[var(--silver)]">
-                    Retained, clean images
+                    Retained, blur nearby
                   </p>
                 </div>
               </div>
               <p className="mt-4 text-[12px] italic leading-relaxed text-[var(--silver)]">
-                Figures from my blur experiment. Reported results, not a published benchmark. {retina.researchQuestion}
+                Haemorrhage-detection retention under severe blur, from a separate experiment of mine. Not reproduced by the public repository and not a published benchmark. {retina.researchQuestion}
               </p>
               <div className="mt-8 border border-[var(--steel)] bg-[var(--graphite)] p-4 md:p-6">
                 <RetinaDiagram />

@@ -1,3 +1,4 @@
+import { API_BASE } from '../lib/api';
 import { useRef, useState } from 'react';
 
 // ─────────────────────────────────────────────────────────────
@@ -102,8 +103,7 @@ export default function PixelatorApp() {
       fd.append('palette_type', paletteType);
       if (paletteType === 'custom') customColors.forEach((c) => fd.append('custom_colors', c));
 
-      const api = process.env.REACT_APP_BACKEND_URL;
-      const res = await fetch(`${api}/api/pixelate`, { method: 'POST', body: fd });
+      const res = await fetch(`${API_BASE}/pixelate`, { method: 'POST', body: fd });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error((data && data.detail) || `HTTP_${res.status}`);
       setResult(data as PixelateResult);

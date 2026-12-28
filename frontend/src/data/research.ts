@@ -87,7 +87,7 @@ export const RESEARCH: ResearchEntry[] = [
       'Deferral',
     ],
     notes: [
-      'In my blur experiment, retained performance fell to 28.9%, compared with 97.4% on clean images. These are my experiment figures, not a published benchmark.',
+      'In a separate blur experiment, haemorrhage-detection retention under severe blur was 28.9% with the blur on the lesion and 97.4% with it nearby. The public repository does not reproduce this, and it is not a published benchmark.',
       'That does not mean these models always fail. The question is narrower: what breaks when image quality gets worse?',
     ],
     label: 'EXPERIMENT',

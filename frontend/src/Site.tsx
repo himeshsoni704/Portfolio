@@ -13,6 +13,8 @@ const World2 = lazy(() => import('./world/World2'));
 import RockyChat from './win/RockyChat';
 import XenoniteRocky from './components/XenoniteRocky';
 import ProjectDetail from './sections/ProjectDetail';
+import CurrentWork, { Toolkit, WorkDetail } from './sections/CurrentWork';
+import { ALL_PROJECTS } from './content';
 
 // WORLD 1 — dark editorial: hero behind glass → selected work →
 // research → interests → photography → timeline → enter my world
@@ -28,6 +30,12 @@ export default function Site() {
 
   useEffect(() => {
     const onHash = () => {
+      // #desktop opens the Vista desktop from any link on the page
+      if (window.location.hash === '#desktop') {
+        setWorld2(true);
+        window.history.replaceState(null, '', window.location.pathname);
+        return;
+      }
       const m = window.location.hash.match(/^#\/project\/([a-z0-9-]+)$/);
       setProjectId(m ? m[1] : null);
       if (!m && window.location.hash) {
@@ -38,13 +46,14 @@ export default function Site() {
       }
     };
     window.addEventListener('hashchange', onHash);
+    if (window.location.hash === '#desktop') onHash();
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   if (projectId && !world2) {
     return (
       <>
-        <ProjectDetail id={projectId} />
+        {ALL_PROJECTS.some((p) => p.id === projectId && p.details.length) ? <WorkDetail id={projectId} /> : <ProjectDetail id={projectId} />}
         <RockyChat />
       </>
     );
@@ -54,9 +63,11 @@ export default function Site() {
     <>
       <main data-testid="portfolio-site" className="editorial-section">
         <Hero />
+        <CurrentWork />
         <Projects />
         <Research />
         <Interests />
+        <Toolkit />
         <Photography />
         <Journey />
         <EndSection onReopen={() => setWorld2(true)} />
