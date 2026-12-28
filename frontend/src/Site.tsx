@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import Hero from './sections/Hero';
 import Projects from './sections/Projects';
 import Research from './sections/Research';
@@ -7,7 +7,9 @@ import Photography from './sections/Photography';
 import Journey from './sections/Journey';
 import EndSection from './sections/EndSection';
 import Contact from './sections/Contact';
-import World2 from './world/World2';
+// Vista (World 2) is heavy — grass WebGL, Explorer, Aero CSS.
+// Load it only when he actually enters it, not on first paint.
+const World2 = lazy(() => import('./world/World2'));
 import RockyChat from './win/RockyChat';
 import XenoniteRocky from './components/XenoniteRocky';
 import ProjectDetail from './sections/ProjectDetail';
@@ -62,7 +64,11 @@ export default function Site() {
       </main>
       {!world2 && <XenoniteRocky />}
       {!world2 && <RockyChat />}
-      {world2 && <World2 onExit={() => setWorld2(false)} />}
+      {world2 && (
+        <Suspense fallback={null}>
+          <World2 onExit={() => setWorld2(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

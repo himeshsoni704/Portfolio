@@ -100,6 +100,7 @@ export default function Hero() {
     if (!targetRef.current) targetRef.current = { ...pos };
     if (!cursorRef.current) cursorRef.current = { ...pos };
     let reveal = 0;
+    let lastGlassKey = '';
     let phase = 0; // gait cycle, advanced by distance travelled
     let speed = 0; // smoothed px/s
     let raf = 0;
@@ -144,37 +145,33 @@ export default function Hero() {
       // Speed-based blur (Nebbia): fast movement smears him,
       // slowing down lets the silhouette resolve. The glass layer
       // adds its own blur on top, so Rocky's own blur stays modest.
-      const speedBlur = Math.min(speed, 900) / 900; // 0..1
-      const blur = (1 - reveal) * (2 + speedBlur * 9);
-      const scale = 0.94 + reveal * 0.16;
-      rocky.style.transform =
-        `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) ` +
-        `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-      // Dark silhouette behind the glass (Nebbia hand is near-black):
-      // brightness drops while frosted, full colour on reveal, with
-      // a cool rim-light so limbs read through the frost.
-      const rim = (1 - reveal) * 0.3;
-      rocky.style.filter =
-        `blur(${blur.toFixed(1)}px) saturate(${(0.82 + reveal * 0.28).toFixed(2)}) ` +
-        `brightness(${(0.78 + reveal * 0.28).toFixed(2)}) ` +
-        `contrast(${(1.18 - reveal * 0.18).toFixed(2)}) ` +
-        `drop-shadow(0 0 ${(6 + (1 - reveal) * 12).toFixed(0)}px rgba(184,212,229,${rim.toFixed(2)}))`;
+      // Sprite Rocky was replaced by the xenonite ball; this div is
+      // empty, so per-frame transform/filter writes on it were pure
+      // compositor cost. Only the glass below is driven now.
       // Frosted glass layer: blur 14px at rest, ~1px pressed,
       // radial mask clears a circle at the cursor. Reduced motion:
       // no frost unless pinned reveal is off — keep it static/clear.
       if (glassRef.current) {
         const g = glassRef.current;
-        const glassBlur = reduced ? (1 - reveal) * 4 : (1 - reveal) * 6.5;
-        const bf = `blur(${glassBlur.toFixed(1)}px) saturate(${(0.9 + reveal * 0.1).toFixed(2)})`;
-        g.style.backdropFilter = bf;
-        (g.style as CSSStyleDeclaration & { webkitBackdropFilter: string }).webkitBackdropFilter = bf;
-        g.style.background = `rgba(232,235,237,${((1 - reveal) * 0.035).toFixed(3)})`;
         const c = cursorRef.current ?? pos;
-        const mask =
-          `radial-gradient(circle ${170 + reveal * 260}px at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, ` +
-          `transparent 0%, black ${65 + reveal * 35}%)`;
-        g.style.maskImage = mask;
-        (g.style as CSSStyleDeclaration & { webkitMaskImage: string }).webkitMaskImage = mask;
+        // backdrop-filter + mask over the full hero is the priciest
+        // layer on the page. Rewrite only when the quantised state
+        // changed — idle cursor = zero style writes, zero repaint.
+        const key = `${reveal.toFixed(2)}|${Math.round(c.x / 3)}|${Math.round(c.y / 3)}`;
+        if (key !== lastGlassKey) {
+          lastGlassKey = key;
+          const glassBlur = reduced ? (1 - reveal) * 4 : (1 - reveal) * 6.5;
+          const bf = `blur(${glassBlur.toFixed(1)}px) saturate(${(0.9 + reveal * 0.1).toFixed(2)})`;
+          g.style.backdropFilter = bf;
+          (g.style as CSSStyleDeclaration & { webkitBackdropFilter: string }).webkitBackdropFilter = bf;
+          g.style.background = `rgba(232,235,237,${((1 - reveal) * 0.035).toFixed(3)})`;
+          const mask =
+            `radial-gradient(circle ${170 + reveal * 260}px at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, ` +
+            `transparent 0%, black ${65 + reveal * 35}%)`;
+          g.style.maskImage = mask;
+          (g.style as CSSStyleDeclaration & { webkitMaskImage: string }).webkitMaskImage = mask;
+          if (frostRef.current) frostRef.current.style.opacity = (1 - reveal * 0.88).toFixed(3);
+        }
       }
       // stepping while travelling, idle when settled, wave on reveal
       const moving = Math.min(1, Math.max(0, (speed - 24) / 140)) * (1 - reveal);
@@ -185,7 +182,6 @@ export default function Hero() {
       });
       if (waveRef.current) waveRef.current.style.opacity = reveal.toFixed(3);
       if (idleRef.current) idleRef.current.style.opacity = ((1 - reveal * 0.92) * (1 - moving)).toFixed(3);
-      if (frostRef.current) frostRef.current.style.opacity = (1 - reveal * 0.88).toFixed(3);
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); io.disconnect(); };
@@ -267,7 +263,6 @@ export default function Hero() {
         style={{
           width: 'min(62vmin, 600px)',
           height: 'min(62vmin, 600px)',
-          willChange: 'transform, filter',
         }}
       >
         {/* sprite Rocky replaced by the xenonite ball (XenoniteRocky, fixed layer) */}

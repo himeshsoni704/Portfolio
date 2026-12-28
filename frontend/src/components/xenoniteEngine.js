@@ -87,7 +87,7 @@ let drawPoints=[],pinned=new Set(),physVelMax=0,physDispMax=0;
 function updateDraw(){drawPoints=points.map((p,i)=>p.clone().add(disp[i]))}
 function stepPhysics(dt){
  if(!points.length||dt<=0)return;
- const sub=max(1,Math.ceil(dt*240)),h=dt/sub;
+ const sub=max(1,Math.ceil(dt*120)),h=dt/sub;
  for(let step=0;step<sub;step++){
   const F=vertices.map(()=>vec());
   for(let e of edges.values()){
@@ -143,9 +143,9 @@ function pick(x,y){
   let d=p.distanceToSquared(eye);if(d<near){near=d;best={f,p,x,y,toEye:eye.clone().sub(p).normalize()}}
  }return best
 }
-let prog=0,reveal=0,waveStart=null,waveDone=false,lastScrollY=scrollY;
+let prog=0,reveal=0,waveStart=null,waveDone=false,lastScrollY=scrollY,merge=0,chatPortrait=null;
 function resize(){
- mobile=innerWidth<781;S=min(1.5,devicePixelRatio||1,1850/innerWidth);
+ mobile=innerWidth<781;S=min(mobile?1:1.25,devicePixelRatio||1,1500/innerWidth);
  W=canvas.width=round(innerWidth*S);H=canvas.height=round(innerHeight*S);
  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
  layout(true)
@@ -159,11 +159,18 @@ function layout(force){
  //     (Hero.tsx parallaxes the name up over the same range).
  //  3. Then he rolls down to the right corner (above the
  //     chatbot button), shrinking, and waves once per settle.
+ //  4. Over the last viewport of the page he rolls the rest
+ //     of the way down, shrinks onto the chatbot portrait and
+ //     merges into it (canvas fades out in XenoniteRocky as
+ //     merge -> 1; scrolling back up reverses the merge).
  const heroH=max(1,innerHeight*.92);
  prog=clamp(scrollY/heroH);
  const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
  const side=ease((prog-.04)/.41);   // sideways while clearing
  const down=ease((prog-.45)/.55);   // then down to corner
+ const docH=max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0);
+ const remaining=max(0,docH-(scrollY+innerHeight));
+ merge=ease(1-remaining/(innerHeight*1.1));
  const R0=mobile?min(W*.52,H*.26):min(H*.44,W*.35);
  const R1=(mobile?66:92)*S;
  const Rm=R0*(mobile?.94:.92);
@@ -175,9 +182,21 @@ function layout(force){
  const CX1=W-R1-18*S, CY1=H-R1-(mobile?84:96)*S;
  const cxA=CX0+(CXm-CX0)*side, cyA=CY0+(CYm-CY0)*side, rA=R0+(Rm-R0)*side;
  CX=cxA+(CX1-cxA)*down; CY=cyA+(CY1-cyA)*down; R=rA+(R1-rA)*down;
- const needB=min(930,max(160,Math.ceil(2*R)));
+ if(merge>0){
+  // beat 4: onto the chatbot portrait (real DOM target, so the
+  // merge lands exactly on the lower Rocky at any viewport)
+  if(!chatPortrait||!chatPortrait.isConnected)
+   chatPortrait=document.querySelector('[data-rocky-chat-portrait]');
+  let tx=W-48*S,ty=H-48*S,tr=28*S;
+  if(chatPortrait){
+   const b=chatPortrait.getBoundingClientRect();
+   if(b.width>0){tx=(b.left+b.width/2)*S;ty=(b.top+b.height/2)*S;tr=(b.width/2)*S}
+  }
+  CX+=(tx-CX)*merge; CY+=(ty-CY)*merge; R+=(tr-R)*merge;
+ }
+ const needB=min(mobile?560:760,max(160,Math.ceil(2*R)));
  if(force||abs(needB-(B||0))>48){B=layer.width=layer.height=needB;pix=paint.createImageData(B,B);depth=new Float32Array(B*B)}
- window.__ballPx={x:CX/S,y:CY/S,r:R/S,prog,side:+side.toFixed(3),down:+down.toFixed(3)}
+ window.__ballPx={x:CX/S,y:CY/S,r:R/S,prog,side:+side.toFixed(3),down:+down.toFixed(3),merge:+merge.toFixed(3)}
 }
 const size=.629,one=vec(1,1,1);
 // Hand pop-out target beyond the spherical frame surface along the view ray.
@@ -389,6 +408,7 @@ function background(){
  // No sepia, no radial loop/disc/rim behind the xenonite sphere.
  ctx.clearRect(0,0,W,H); // transparent: site hero/sections show through
  ctx.lineCap=ctx.lineJoin='round';
+ if(prog>.65)return; // shafts/floor/stars fade to alpha 0 by prog .625
  ctx.save();ctx.translate(CX,CY);ctx.rotate(-.58);
  const shafts=[[-1.15,.55,.062],[-.62,.34,.088],[-.18,.68,.050],[.34,.28,.096],[.78,.48,.064],[1.25,.30,.044]];
  for(let [off,wid,alpha] of shafts){
@@ -474,7 +494,7 @@ function panes(){
     let a=p[i],b=p[(i+1)%3],dx=b[0]-a[0],dy=b[1]-a[1],s=R*(.018+.022*rim)/max(hypot(dx,dy),.1);
     let strip=[a,b];
     ctx.save();path([...strip,[b[0]+s*dy,b[1]-s*dx],[a[0]+s*dy,a[1]-s*dx]]);ctx.clip();
-    ctx.globalAlpha=.72;ctx.drawImage(backdrop,round(.72*s*dy),round(-.72*s*dx));ctx.restore();
+    ctx.globalAlpha=.72;ctx.drawImage(backdrop,round(bbx+.72*s*dy),round(bby-.72*s*dx));ctx.restore();
     // Thin crisp bevel edge reflection
     path(strip,false);stroke('rgba(232,248,255,'+(.20+.44*rim+.38*ndl)+')',max(.8,R*.0030));
    }
@@ -626,8 +646,12 @@ function render(){
  background();
  for(let e of edges.values())if(!e.faces.some(f=>f.front))strut(e,false);
  renderModel();
- if(backdrop.width!==W||backdrop.height!==H){backdrop.width=W;backdrop.height=H}
- bc.drawImage(canvas,0,0);panes();
+ // Copy only the ball's bbox for pane refraction — was a
+ // full-viewport canvas copy every rendered frame.
+ bbx=max(0,floor(CX-R*1.18));bby=max(0,floor(CY-R*1.18));
+ const bbw=min(W-bbx,Math.ceil(R*2.36)),bbh=min(H-bby,Math.ceil(R*2.36));
+ if(backdrop.width!==bbw||backdrop.height!==bbh){backdrop.width=bbw;backdrop.height=bbh}
+ bc.clearRect(0,0,bbw,bbh);bc.drawImage(canvas,bbx,bby,bbw,bbh,0,0,bbw,bbh);panes();
  if(aim&&force>.006){
   for(let f of faces.filter(f=>f.front&&(f===aim.f||f.a.clone().add(f.b).add(f.c).multiplyScalar(1/3).distanceTo(aim.p)<.68)).sort((x,y)=>(x===aim.f)-(y===aim.f)))splitPane(f,f===aim.f)
  }
@@ -644,13 +668,19 @@ function render(){
   stroke('rgba(238,250,255,'+(.34+.62*ndl+.30*rim)+')',max(.8,R*.0028));ctx.beginPath();ctx.arc(x-jr*.34,y-jr*.38,max(1,jr*.20),0,PI*2);fill('rgba(245,252,255,'+(.35+.55*ndl)+')')
  }
  // Cinematic grade: diagonal key wash + linear vignette (no circular disc/loop)
- let wash=ctx.createLinearGradient(0,0,W,H);
- wash.addColorStop(0,'rgba(190,222,248,.10)');wash.addColorStop(.42,'rgba(190,222,248,0)');
- wash.addColorStop(1,'rgba(2,6,12,.20)');ctx.fillStyle=wash;ctx.fillRect(0,0,W,H);
+ let wash=ctx.createRadialGradient(CX-R*.35,CY-R*.35,R*.1,CX,CY,R*1.04);
+ wash.addColorStop(0,'rgba(190,222,248,.08)');wash.addColorStop(.55,'rgba(190,222,248,0)');
+ wash.addColorStop(.86,'rgba(2,6,12,.10)');wash.addColorStop(1,'rgba(2,6,12,0)');ctx.fillStyle=wash;
+ ctx.save();ctx.beginPath();ctx.arc(CX,CY,R*1.04,0,PI*2);ctx.clip();
+ ctx.fillRect(CX-R*1.18,CY-R*1.18,R*2.36,R*2.36);ctx.restore();
 
 }
-let pointer=null,last=0,dirty=true,rafId=0,destroyed=false;
-function move(e){if(e.pointerType==="touch"&&!e.buttons)return;pointer=[e.clientX,e.clientY];dirty=true}
+let pointer=null,last=0,dirty=true,rafId=0,destroyed=false,lastFilterKey='x',bbx=0,bby=0;
+function move(e){if(e.pointerType==="touch"&&!e.buttons)return;pointer=[e.clientX,e.clientY];
+ // Only re-render when the pointer can actually affect the ball
+ // (near it, or cracks still healing). Moving the mouse over
+ // project text used to software-rasterise Rocky every frame.
+ if(merge<.98&&(force>.002||hypot(pointer[0]-CX/S,pointer[1]-CY/S)<(R/S)*1.45))dirty=true}
 function down(e){move(e);burst=.14}
 function up(e){if(e.pointerType!=='mouse')leave()}
 function leave(){pointer=null;dirty=true;burst=0}
@@ -681,11 +711,13 @@ function tick(now){
  reveal+=(revealTarget-reveal)*(still?1:1-exp(-dt*5));
  if(abs(revealTarget-reveal)>.01)dirty=true;
  const frost=clamp(1-prog*2.2)*(1-reveal); // clear by mid-scroll
- canvas.style.filter=frost>.02?`blur(${(frost*7).toFixed(1)}px) brightness(${(0.80+frost*-0.0+ (1-frost)*0.20).toFixed(2)}) saturate(${(0.85+(1-frost)*0.15).toFixed(2)})`:'';
- if(onFrame)onFrame({prog,reveal,cx:CX/S,cy:CY/S,r:R/S,pointer,waveT,waveAmt});
+ const filterKey=frost>.02?frost.toFixed(2):'';
+ if(filterKey!==lastFilterKey){lastFilterKey=filterKey;
+  canvas.style.filter=frost>.02?`blur(${(frost*7).toFixed(1)}px) brightness(${(0.80+(1-frost)*0.20).toFixed(2)}) saturate(${(0.85+(1-frost)*0.15).toFixed(2)})`:'';}
+ if(onFrame)onFrame({prog,reveal,cx:CX/S,cy:CY/S,r:R/S,pointer,waveT,waveAmt,merge});
  // Paint one final resting frame even if the browser skipped the end of the wave.
  if(prevWave>0&&waveTurn===0)dirty=true;
- if(!dirty&&waveTurn===0&&abs(dScroll)<.01&&abs(forceVel)<.002&&physVelMax<.003&&burst===0){last=now;return}
+ if(!dirty&&waveTurn===0&&abs(dScroll)<.01&&force<.002&&abs(forceVel)<.002&&physVelMax<.003&&burst===0){last=now;return}
  last=now;dirty=false;let old=turn;
  turn+=(rollTarget-turn)*(still?1:1-exp(-dt*10));phase+=abs(turn-old)*.48;
  spin();
@@ -697,7 +729,7 @@ function tick(now){
  {
   let to=hit?(burst>0?1.12:1):0,k=hit?30:17,zeta=hit?.55:.50;
   if(still){force=to;forceVel=0}
-  else{let sub=max(1,Math.ceil(dt*240)),h=dt/sub;
+  else{let sub=max(1,Math.ceil(dt*120)),h=dt/sub;
    for(let i=0;i<sub;i++){forceVel+=(k*(to-force)-2*zeta*sqrt(k)*forceVel)*h;force+=forceVel*h}
    force=min(1.22,max(-.14,force));
   }
@@ -707,7 +739,7 @@ function tick(now){
   stepPhysics(dt);
  }
  animate(aim,force);render();
- Object.assign(window.__state,{prog:+prog.toFixed(3),reveal:+reveal.toFixed(3),waveT:+(waveStart===null?0:(now-waveStart)/1000).toFixed(2),settled:prog>.985});
+ Object.assign(window.__state,{prog:+prog.toFixed(3),reveal:+reveal.toFixed(3),waveT:+(waveStart===null?0:(now-waveStart)/1000).toFixed(2),settled:prog>.985,merge:+merge.toFixed(3),merged:merge>=.98});
  window.__ready=true
 }
 window.__rayTest=(x,y)=>{const hit=pick(x*S,y*S);return hit?{face:hit.f.id,point:hit.p.toArray()}:null};

@@ -22,32 +22,66 @@ const GREETING: Msg = {
 };
 
 // Portrait = the real-model ball sprite, same Rocky as everywhere else.
-function Portrait({ size, waving }: { size: number; waving?: boolean }) {
+// Animated: the ball rolls/bobs continuously (CSS in index.css) and
+// crossfades to the wave sprite; `merge` (0..1) is how far the big
+// scroll Rocky has merged into this portrait at the page bottom —
+// the portrait swells slightly to take him in, then pulses + waves.
+function Portrait({
+  size,
+  waving,
+  animated,
+  merge = 0,
+  pulseKey = 0,
+  target,
+}: {
+  size: number;
+  waving?: boolean;
+  animated?: boolean;
+  merge?: number;
+  pulseKey?: number;
+  target?: boolean;
+}) {
   return (
     <span
       aria-hidden="true"
-      className="relative block shrink-0 overflow-hidden rounded-full"
+      {...(target ? { 'data-rocky-chat-portrait': true, 'data-merge': merge.toFixed(2) } : {})}
+      className="relative block shrink-0"
       style={{
         width: size,
         height: size,
-        border: '1px solid var(--steel, #35383D)',
-        background: 'var(--graphite, #151719)',
+        transform: `scale(${(1 + merge * 0.14).toFixed(3)})`,
+        transition: 'transform 120ms linear',
       }}
     >
-      <img
-        src="/rocky/rocky-ball-idle.webp"
-        alt=""
-        draggable={false}
-        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
-        style={{ opacity: waving ? 0 : 1 }}
-      />
-      <img
-        src="/rocky/rocky-ball-wave.webp"
-        alt=""
-        draggable={false}
-        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
-        style={{ opacity: waving ? 1 : 0 }}
-      />
+      <span
+        key={pulseKey}
+        className={`relative block h-full w-full overflow-hidden rounded-full ${
+          animated ? 'rocky-chat-bob' : ''
+        } ${pulseKey > 0 ? 'rocky-merge-pulse' : ''}`}
+        style={{
+          border: `1px solid ${merge > 0.02 ? 'var(--ice, #B8D4E5)' : 'var(--steel, #35383D)'}`,
+          background: 'var(--graphite, #151719)',
+        }}
+      >
+        <img
+          src="/rocky/rocky-ball-idle.webp"
+          alt=""
+          draggable={false}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+            animated ? 'rocky-chat-roll' : ''
+          }`}
+          style={{ opacity: waving ? 0 : 1 }}
+        />
+        <img
+          src="/rocky/rocky-ball-wave.webp"
+          alt=""
+          draggable={false}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+            animated ? 'rocky-chat-roll' : ''
+          }`}
+          style={{ opacity: waving ? 1 : 0 }}
+        />
+      </span>
     </span>
   );
 }
@@ -186,6 +220,29 @@ export default function RockyChat() {
     return () => clearInterval(cycle);
   }, [open]);
 
+  // Big Rocky merging in at the page bottom (see XenoniteRocky):
+  // swell as he lands, then pulse + wave once he's fully in.
+  const [mergeAmt, setMergeAmt] = useState(0);
+  const [mergePulse, setMergePulse] = useState(0);
+  const mergedRef = useRef(false);
+  useEffect(() => {
+    const onMerge = (e: Event) => {
+      const m = (e as CustomEvent<{ merge: number }>).detail?.merge ?? 0;
+      setMergeAmt(m);
+      if (m >= 0.98 && !mergedRef.current) {
+        mergedRef.current = true;
+        setMergePulse((k) => k + 1);
+        setLauncherWave(true);
+        setTimeout(() => setLauncherWave(false), 2000);
+      } else if (m < 0.9) {
+        mergedRef.current = false;
+      }
+    };
+    window.addEventListener('rocky-merge', onMerge);
+    return () => window.removeEventListener('rocky-merge', onMerge);
+  }, []);
+
+
   return (
     <>
       {/* floating launcher — circular portrait + typewriter teaser */}
@@ -217,7 +274,14 @@ export default function RockyChat() {
             style={{ background: 'var(--ice, #B8D4E5)' }}
           />
         </span>
-        <Portrait size={56} waving={hoverLauncher || launcherWave} />
+        <Portrait
+          size={56}
+          waving={hoverLauncher || launcherWave}
+          animated
+          merge={mergeAmt}
+          pulseKey={mergePulse}
+          target
+        />
       </motion.button>
 
       <AnimatePresence>
@@ -247,7 +311,7 @@ export default function RockyChat() {
               style={{ borderBottom: '1px solid var(--steel, #35383D)' }}
             >
               <div className="flex items-center gap-3">
-                <Portrait size={34} waving={wave} />
+                <Portrait size={34} waving={wave} animated />
                 <span>
                   <span className="font-grotesk block text-[14px] font-medium leading-none">Rocky</span>
                   <span

@@ -27,8 +27,8 @@ const RAMP: ReadonlyArray<readonly [number, number, number]> = [
 
 const SEED = 78152;
 const MIN_STEP = 4; // grid step floor: one cell covers at least 4x4 CSS px
-const MAX_CELLS = 60000; // hard cap on grid size, whatever the hero size
-const FRAME_MS = 1000 / 30; // ~30fps is plenty for a slow rotation
+const MAX_CELLS = 34000; // hard cap on grid size, whatever the hero size
+const FRAME_MS = 1000 / 24; // slow rotation; 24fps leaves GPU for the ball + glass
 const STRIDE = 8; // per-cell fields: r, a, phase, fall, core, f, s, p
 
 export default function GalaxyBackdrop({
