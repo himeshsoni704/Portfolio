@@ -18,5 +18,5 @@
 
 ## Not done or not verified
 - No live Gemini or guard call (no keys). Nothing pushed or deployed.
-- Missing Rocky assets (see audit). No CV file. No photos or music.
+- Desktop meadow image missing (see audit). No CV file. No photos or music.
 - Browser checks ran in headless Chromium with software WebGL and reduced motion. Animation, real GPU, Safari, Firefox, real phones and screen readers were not checked.
