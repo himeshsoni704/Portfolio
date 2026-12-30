@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, X } from 'lucide-react';
 import { useRocky } from '../lib/useRocky';
+import TypedText from './TypedText';
+import type { Mood } from './RockyStage';
 
+const RockyStage = lazy(() => import('./RockyStage'));
 
 const SUGGESTIONS = [
   'Who is Himesh?',
@@ -23,18 +26,22 @@ const GREETING = "Amaze. You're looking around. I'm Rocky. I live on this site a
 function Portrait({
   size,
   waving,
-  animated,
   merge = 0,
   pulseKey = 0,
   target,
+  mood,
 }: {
   size: number;
   waving?: boolean;
-  animated?: boolean;
   merge?: number;
   pulseKey?: number;
   target?: boolean;
+  mood?: Mood; // set on the circles that show the live model
 }) {
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (!mood) setLive(false);
+  }, [mood]);
   return (
     <span
       aria-hidden="true"
@@ -49,32 +56,33 @@ function Portrait({
     >
       <span
         key={pulseKey}
-        className={`relative block h-full w-full overflow-hidden rounded-full ${
-          animated ? 'rocky-chat-bob' : ''
-        } ${pulseKey > 0 ? 'rocky-merge-pulse' : ''}`}
+        className={`relative block h-full w-full overflow-hidden rounded-full ${pulseKey > 0 ? 'rocky-merge-pulse' : ''}`}
         style={{
           border: `1px solid ${merge > 0.02 ? 'var(--ice, #B8D4E5)' : 'var(--steel, #35383D)'}`,
-          background: 'var(--graphite, #151719)',
+          background: live ? 'radial-gradient(circle at 40% 30%, #ffffff, #c3c9cf 90%)' : 'var(--graphite, #151719)',
         }}
       >
         <img
           src="/rocky/rocky-ball-idle.webp"
           alt=""
           draggable={false}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-            animated ? 'rocky-chat-roll' : ''
-          }`}
-          style={{ opacity: waving ? 0 : 1 }}
+          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+          style={{ opacity: live || waving ? 0 : 1 }}
         />
         <img
           src="/rocky/rocky-ball-wave.webp"
           alt=""
           draggable={false}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-            animated ? 'rocky-chat-roll' : ''
-          }`}
-          style={{ opacity: waving ? 1 : 0 }}
+          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+          style={{ opacity: !live && waving ? 1 : 0 }}
         />
+        {mood && (
+          <span className="absolute inset-0">
+            <Suspense fallback={null}>
+              <RockyStage mood={mood} onReady={() => setLive(true)} />
+            </Suspense>
+          </span>
+        )}
       </span>
     </span>
   );
@@ -97,9 +105,59 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
+  // what Rocky at the laptop is doing
+  const [userTyping, setUserTyping] = useState(false);
+  const [revealing, setRevealing] = useState(false);
+  const [greetWave, setGreetWave] = useState(false);
+  const typingTimer = useRef<number>();
+  const waveTimers = useRef<number[]>([]);
+  const lastReply = useRef<object>();
+  const pauseThenWave = () => {
+    waveTimers.current.forEach(window.clearTimeout);
+    setGreetWave(false);
+    waveTimers.current = [window.setTimeout(() => setGreetWave(true), 600), window.setTimeout(() => setGreetWave(false), 2700)];
+  };
+  const onType = (value: string) => {
+    setInput(value);
+    waveTimers.current.forEach(window.clearTimeout);
+    setGreetWave(false);
+    setUserTyping(true);
+    window.clearTimeout(typingTimer.current);
+    typingTimer.current = window.setTimeout(() => setUserTyping(false), 900);
+  };
+  const mood: Mood = typing ? 'think' : revealing || userTyping ? 'type' : greetWave ? 'wave' : 'idle';
+
+  // wave on opening, and now and then while nothing is happening
+  useEffect(() => {
+    if (!open) {
+      setRevealing(false);
+      return;
+    }
+    pauseThenWave();
+    const again = window.setInterval(pauseThenWave, 12000);
+    return () => {
+      window.clearInterval(again);
+      waveTimers.current.forEach(window.clearTimeout);
+    };
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a new reply from Rocky starts typing itself out
+  const newest = messages[messages.length - 1];
+  useEffect(() => {
+    if (messages.length > 1 && newest.role === 'rocky' && lastReply.current !== newest) {
+      lastReply.current = newest;
+      setRevealing(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+  }, [newest, messages.length]);
+  const followText = () => {
+    const box = scrollRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  };
+
   const send = (text: string) => {
     if (!text.trim() || typing) return;
     setInput('');
+    setUserTyping(false);
     ask(text);
   };
 
@@ -219,7 +277,7 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
         style={{ filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.55))' }}
       >
         <span
-          className="font-mono2 hidden max-w-[210px] text-right text-[11px] leading-snug sm:block"
+          className={`font-mono2 hidden max-w-[210px] text-right text-[11px] leading-snug ${desktop ? '' : 'sm:block'}`}
           style={{ color: 'var(--silver, #A2A7AD)', textShadow: '0 1px 10px rgba(11,12,14,0.9)' }}
           data-testid="rocky-typing-prompt"
           aria-hidden="true"
@@ -231,9 +289,9 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
           />
         </span>
         <Portrait
-          size={56}
+          size={desktop ? 56 : 72}
+          mood={open ? undefined : hoverLauncher || launcherWave ? 'wave' : 'idle'}
           waving={hoverLauncher || launcherWave}
-          animated
           merge={mergeAmt}
           pulseKey={mergePulse}
           target
@@ -267,7 +325,7 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
               style={{ borderBottom: '1px solid var(--steel, #35383D)' }}
             >
               <div className="flex items-center gap-3">
-                <Portrait size={34} waving={wave} animated />
+                <Portrait size={64} mood={mood} waving={wave} />
                 <span>
                   <span className="font-grotesk block text-[14px] font-medium leading-none">Rocky</span>
                   <span
@@ -281,7 +339,7 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
               <button
                 type="button"
                 data-testid="rocky-chat-clear"
-                onClick={clear}
+                onClick={() => { clear(); setRevealing(false); pauseThenWave(); }}
                 className="font-mono2 ml-auto mr-2 h-8 px-2 text-[9px] uppercase tracking-[0.2em] hover:bg-white/[0.07]"
                 style={{ border: '1px solid var(--steel, #35383D)', color: 'var(--silver, #A2A7AD)' }}
               >
@@ -321,7 +379,13 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
                           }
                     }
                   >
-                    <span className="whitespace-pre-line break-words">{m.text}</span>
+                    <span className="whitespace-pre-line break-words">
+                      {m.role === 'rocky' && i > 0 && i === messages.length - 1 ? (
+                        <TypedText key={m.text} text={m.text} onStep={followText} onDone={() => { setRevealing(false); pauseThenWave(); }} />
+                      ) : (
+                        m.text
+                      )}
+                    </span>
                     {!!m.sources?.length && (
                       <span className="mt-1.5 block text-[11px] opacity-70" data-testid="rocky-sources">Source: {m.sources.join('; ')}</span>
                     )}
@@ -391,7 +455,7 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
                 ref={inputRef}
                 data-testid="rocky-chat-input"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => onType(e.target.value)}
                 placeholder="Ask Rocky something…"
                 aria-label="Ask Rocky"
                 className="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-[13px] outline-none placeholder:opacity-40 focus:border-[var(--ice,#B8D4E5)]"
