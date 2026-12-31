@@ -65,44 +65,6 @@
 }
 
 /* ── wallpaper: aurora sky (grass canvas sits over the base) ── */
-.aero-sky {
-  overflow: hidden;
-  background:
-    radial-gradient(120% 70% at 78% -10%, rgba(255, 248, 205, 0.85), rgba(255, 248, 205, 0) 46%),
-    radial-gradient(90% 60% at 12% 8%, rgba(150, 235, 220, 0.55), rgba(150, 235, 220, 0) 55%),
-    linear-gradient(180deg, #2e7fd6 0%, #4aa8e8 30%, #8fd0f2 52%, #c4ecd9 68%, #79c98a 84%, #3f9e57 100%);
-}
-.aero-sky-night {
-  overflow: hidden;
-  background:
-    radial-gradient(90% 55% at 14% 4%, rgba(90, 230, 190, 0.28), rgba(90, 230, 190, 0) 55%),
-    radial-gradient(80% 50% at 82% 0%, rgba(120, 140, 255, 0.3), rgba(120, 140, 255, 0) 55%),
-    linear-gradient(180deg, #04122b 0%, #0a2a52 34%, #11456e 55%, #14524e 74%, #0d3d2c 100%);
-}
-.aero-aurora::before,
-.aero-aurora::after {
-  content: "";
-  position: absolute;
-  inset: -18% -12% auto -12%;
-  height: 72%;
-  pointer-events: none;
-  filter: blur(26px);
-  background:
-    linear-gradient(104deg, transparent 12%, rgba(120, 255, 205, 0.4) 34%, rgba(90, 190, 255, 0.34) 52%, rgba(190, 140, 255, 0.26) 68%, transparent 86%);
-  transform: skewY(-7deg);
-  animation: aero-aurora-drift 26s ease-in-out infinite alternate;
-}
-.aero-aurora::after {
-  animation-duration: 38s;
-  animation-delay: -14s;
-  opacity: 0.65;
-  transform: skewY(-11deg) translateY(9%);
-}
-@keyframes aero-aurora-drift {
-  from { transform: skewY(-7deg) translateX(-3.5%); }
-  to { transform: skewY(-5deg) translateX(3.5%); }
-}
-
 /* ── window frame: WinVista .aero-window, exact glass ── */
 .aero-frame {
   border: 1px solid #30414bbe;
@@ -288,17 +250,19 @@
   border: 1px solid #1b313f;
   border-radius: 6px 6px 0 0;
   background:
-    linear-gradient(115deg, #b2d6ec55, #7591a133 35%, #1b344b6b 80%),
-    rgba(28, 60, 75, 0.85);
+    linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.04) 16%, transparent),
+    linear-gradient(115deg, #b2d6ec44, #7591a122 35%, #1b344b55 80%),
+    rgba(28, 60, 75, 0.38);
   box-shadow:
-    inset 0 0 0 1px #d4f0ff6b,
-    5px 0 22px #0005;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+    inset 0 0 0 1px #d4f0ff8c,
+    inset 0 1px 0 #fffc,
+    0 14px 40px #0007;
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
 }
 .aero-start-left {
-  background: #fdfdfd;
-  border: 1px solid #152834;
+  background: linear-gradient(160deg, rgba(255,255,255,0.86), rgba(235,246,255,0.62));
+  border: 1px solid rgba(255,255,255,0.75);
   border-radius: 4px;
   box-shadow: 0 0 0 1px #ccdeea68;
 }
@@ -315,8 +279,8 @@
   outline: none;
 }
 .aero-start-search {
-  background: #e7eff5;
-  border-top: 1px solid #dbe5ec;
+  background: rgba(231,239,245,0.45);
+  border-top: 1px solid rgba(255,255,255,0.7);
 }
 .aero-start-search-box {
   border: 1px solid #7d94a4;
@@ -465,25 +429,6 @@
 }
 
 /* ── Sidebar gadget chrome (WinVista .sidebar gradient) ── */
-.aero-gadget {
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.38), rgba(170,215,245,0.22) 48%, rgba(90,155,215,0.28)),
-    linear-gradient(90deg, transparent, #06172714 35%, #0313223b);
-  border: 1px solid rgba(255,255,255,0.65);
-  backdrop-filter: blur(14px) saturate(1.25);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -10px 18px -12px rgba(255,255,255,0.5), 0 10px 28px rgba(2,24,52,0.45);
-}
-.aero-night .aero-gadget {
-  background: linear-gradient(180deg, rgba(80,140,200,0.3), rgba(16,44,80,0.45));
-  border-color: rgba(140,205,250,0.4);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aero-aurora::before,
-  .aero-aurora::after { animation: none; }
-}
-
 /* ── Oxygen <img> icons (win/icons.tsx) ── */
 img.oxygen-icon { user-select: none; -webkit-user-drag: none; }
 .aero-desktop-icon img.oxygen-icon { filter: drop-shadow(1px 2px 2px #0005); }
@@ -509,10 +454,6 @@ img.oxygen-icon { user-select: none; -webkit-user-drag: none; }
     inset: -4px -2px;
   }
 }
-
-/* ── mobile Portfolio tab strip: one row, no visible scrollbar ── */
-.aero-tab-strip { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.aero-tab-strip::-webkit-scrollbar { display: none; }
 
 /* ── night window bodies: lighter, more readable ──
    Overrides the invert trick in index.css (this file loads

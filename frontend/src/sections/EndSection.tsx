@@ -9,7 +9,9 @@ import LensSwitch from '../components/LensSwitch';
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
 
-export default function EndSection({ onReopen }: { onReopen?: () => void }) {
+// `visit` changes each time the visitor returns from the desktop, which
+// puts the toggle back on Editorial.
+export default function EndSection({ onReopen, visit }: { onReopen?: () => void; visit?: number }) {
   const reduced = useReducedMotion();
 
   return (
@@ -42,18 +44,8 @@ export default function EndSection({ onReopen }: { onReopen?: () => void }) {
           </p>
 
           <div className="mt-12 flex flex-col items-center gap-8">
-            <motion.img
-              src="/rocky/rocky-ball-idle.webp"
-              alt="Rocky, curled into a ball"
-              width={150}
-              height={150}
-              loading="lazy"
-              className="h-[130px] w-[130px] select-none object-contain md:h-[150px] md:w-[150px]"
-              animate={reduced ? undefined : { y: [0, -10, 0] }}
-              transition={reduced ? undefined : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
             <div data-testid="end-reopen-computer" className="w-full max-w-[320px]">
-              <LensSwitch onSwitch={onReopen} leftLabel="Editorial" rightLabel="Vista — my world" />
+              <LensSwitch key={visit} onSwitch={onReopen} leftLabel="Editorial" rightLabel="Vista — my world" />
             </div>
             <p className="font-mono2 text-[9px] uppercase tracking-[0.32em] text-[var(--silver)]">
               Rocky is inside.

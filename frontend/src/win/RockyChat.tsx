@@ -102,6 +102,37 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
   const [input, setInput] = useState('');
   const [wave, setWave] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // chosen panel size (tablet and desktop); null = the default 380×540
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const resizeTo = (w: number, h: number) =>
+    setSize({
+      w: Math.round(Math.max(320, Math.min(w, window.innerWidth - 40))),
+      h: Math.round(Math.max(380, Math.min(h, window.innerHeight - 40))),
+    });
+  // the panel is pinned bottom-right, so its top-left corner is the handle
+  const startResize = (e: React.PointerEvent) => {
+    const box = panelRef.current;
+    if (!box || e.button !== 0) return;
+    e.preventDefault();
+    const from = { x: e.clientX, y: e.clientY, w: box.offsetWidth, h: box.offsetHeight };
+    const move = (ev: PointerEvent) => resizeTo(from.w + from.x - ev.clientX, from.h + from.y - ev.clientY);
+    const stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+  };
+  const resizeByKey = (e: React.KeyboardEvent) => {
+    const box = panelRef.current;
+    const step: Record<string, [number, number]> = { ArrowLeft: [24, 0], ArrowRight: [-24, 0], ArrowUp: [0, 24], ArrowDown: [0, -24] };
+    if (!box || !step[e.key]) return;
+    e.preventDefault();
+    resizeTo(box.offsetWidth + step[e.key][0], box.offsetHeight + step[e.key][1]);
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -301,11 +332,12 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 18 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-3 bottom-4 z-[155] flex h-[68dvh] flex-col overflow-hidden sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[540px] sm:max-h-[76dvh] sm:w-[380px]"
+            className="fixed inset-x-3 bottom-4 z-[155] flex h-[68dvh] flex-col overflow-hidden sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[var(--chat-h,540px)] sm:max-h-[var(--chat-max,76dvh)] sm:w-[var(--chat-w,380px)]"
             style={{
               background: 'linear-gradient(165deg, rgba(21,23,25,0.92), rgba(11,12,14,0.94))',
               backdropFilter: 'blur(22px) saturate(1.2)',
@@ -313,12 +345,23 @@ export default function RockyChat({ desktop = false }: { desktop?: boolean }) {
               border: '1px solid var(--steel, #35383D)',
               boxShadow: '0 40px 90px rgba(0,0,0,0.65)',
               color: 'var(--frost, #E8EBED)',
+              ...(size && ({ '--chat-w': `${size.w}px`, '--chat-h': `${size.h}px`, '--chat-max': 'calc(100dvh - 40px)' } as Record<string, string>)),
             }}
             role="dialog"
             aria-modal="false"
             aria-label="Rocky AI chat"
             data-testid="rocky-chat-window"
           >
+            <button
+              type="button"
+              data-testid="rocky-chat-resize"
+              onPointerDown={startResize}
+              onKeyDown={resizeByKey}
+              aria-label="Resize chat (drag, or use the arrow keys)"
+              className="absolute left-0 top-0 z-10 hidden h-6 w-6 cursor-nwse-resize touch-none sm:block"
+            >
+              <span aria-hidden="true" className="absolute left-1 top-1 h-2.5 w-2.5 border-l-2 border-t-2 border-[var(--silver,#A2A7AD)]" />
+            </button>
             {/* header */}
             <div
               className="flex shrink-0 items-center justify-between px-4 py-3"

@@ -23,6 +23,7 @@ import { ALL_PROJECTS } from './content';
 
 export default function Site() {
   const [world2, setWorld2] = useState(false);
+  const [visit, setVisit] = useState(0);
   const [projectId, setProjectId] = useState<string | null>(() => {
     const m = window.location.hash.match(/^#\/project\/([a-z0-9-]+)$/);
     return m ? m[1] : null;
@@ -70,14 +71,19 @@ export default function Site() {
         <Toolkit />
         <Photography />
         <Journey />
-        <EndSection onReopen={() => setWorld2(true)} />
+        <EndSection visit={visit} onReopen={() => setWorld2(true)} />
         <Contact />
       </main>
       {!world2 && <XenoniteRocky />}
       {!world2 && <RockyChat />}
       {world2 && (
         <Suspense fallback={null}>
-          <World2 onExit={() => setWorld2(false)} />
+          <World2
+            onExit={() => {
+              setWorld2(false);
+              setVisit((v) => v + 1);
+            }}
+          />
         </Suspense>
       )}
     </>

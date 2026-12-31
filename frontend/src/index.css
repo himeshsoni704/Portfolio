@@ -280,22 +280,10 @@ body{background:var(--obsidian);color:var(--frost);font-family:Inter,system-ui,s
 ::selection{background:rgba(184,212,229,.35);color:#0B0C0E}
 :focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 
-/* ── Chatbot Rocky: he lives in the launcher, not a still ──
-   Gentle bob + ball roll so the lower Rocky is always moving;
-   a ring pulse when the big Rocky merges into him at the
+/* ── Chatbot Rocky: a ring pulse when the big Rocky merges into him at the
    page bottom. Reduced-motion block above stills all of it. */
-@keyframes rocky-chat-bob{
-  0%,100%{transform:translateY(0) rotate(-2.4deg)}
-  50%{transform:translateY(-5px) rotate(2.4deg)}
-}
-@keyframes rocky-chat-roll{
-  0%,100%{transform:scale(1.12) rotate(-4.5deg) translateY(1.5px)}
-  50%{transform:scale(1.12) rotate(4.5deg) translateY(-1.5px)}
-}
 @keyframes rocky-merge-ring{
   0%{box-shadow:0 0 0 0 rgba(184,212,229,.55)}
   100%{box-shadow:0 0 0 18px rgba(184,212,229,0)}
 }
-.rocky-chat-bob{animation:rocky-chat-bob 2.6s ease-in-out infinite}
-.rocky-chat-roll{animation:rocky-chat-roll 2.6s ease-in-out infinite}
 .rocky-merge-pulse{animation:rocky-merge-ring .9s ease-out 2}

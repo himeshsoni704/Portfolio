@@ -24,7 +24,6 @@
 - `pip-audit`: one advisory for `pillow 13.0.0` (ImageMath divide crash); no newer release was available. The app does not call ImageMath.
 
 ## Deployment checklist
-- [ ] Commit `frontend/public/images/windfall-meadow.webp`
 - [ ] Add keys, models and provider spending limits
 - [ ] Test live answers and hostile prompts
 - [ ] Set `CORS_ORIGINS`, `TRUSTED_PROXY_COUNT`, `REACT_APP_BACKEND_URL`

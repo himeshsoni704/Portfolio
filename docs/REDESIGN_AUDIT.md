@@ -10,7 +10,7 @@ The editorial landing page (used as the Professional view), the Vista desktop wi
 | --- | --- |
 | Clean install failed to build because of the `ajv` resolution | Could not deploy from a fresh clone |
 | `rocky-rigged.glb` and the two Rocky ball images were never committed | Rocky missing. Fixed: recovered from the owner's preview file |
-| `frontend/public/images/windfall-meadow.webp` was never committed | Desktop meadow background missing. **Still open** |
+| `frontend/public/images/windfall-meadow.webp` was never committed | Resolved: the desktop now uses a generated aurora wallpaper, so the file is no longer used |
 | Retinopathy 97.4% shown as the clean-image result; the public repo README gives it for blur near the lesion | Wrong research claim |
 | Private contact details published | Privacy |
 | Chat: 4 s timeout, silent canned replies, substring intent matching, old `/api/rocky` service | Unreliable answers |

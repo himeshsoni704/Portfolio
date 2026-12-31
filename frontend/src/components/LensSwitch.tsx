@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { auroraSky } from '../lib/aurora';
 
 // ─────────────────────────────────────────────────────────────
 // LENS SWITCH — Editorial ⇄ Vista
@@ -90,25 +91,7 @@ function buildScene(fade: 0 | 1): Scene | null {
         9 + neb * 16 + star,
         24 + neb * 41 + star * 1.12,
       ];
-      const blue = clamp01(x * 1.4 - 0.28);
-      const green = clamp01((y - 0.28) * 1.85 - 0.46 * x);
-      const ray = bell((x - 0.51 - 0.085 * y) * 26) + 0.6 * bell((x - 0.36 - 0.1 * y) * 55);
-      const sky = [
-        6 + blue * 12 + green * 176,
-        102 + blue * 21 + green * 144 + ray * 22,
-        83 + blue * 100 - green * 46 + ray * 27,
-      ];
-      const curve = 0.72 - 0.53 * (x - 0.6) ** 2;
-      const line = bell((y - curve) * 63) * 0.5 + bell((y - curve) * 11) * 0.38;
-      const sweep = 0.845 + 0.23 * (x - 0.59) - 3.5 * Math.max(0, x - 0.59) ** 2;
-      const ribbon = bell((y - sweep) * 58) + 0.45 * bell((y - sweep) * 15);
-      const gleam = bell((y - 0.74 - 0.18 * x) * 34) * (0.45 + 0.55 * bell((x - 0.55) * 5));
-      const cyan = bell((y - 0.9) * 6) * blue;
-      const light = bell((x - 0.56) * 6) * bell((y - 0.838) * 16);
-      const bands = line + ribbon + gleam;
-      sky[0] += bands * 57 + light * 165;
-      sky[1] += bands * 91 + cyan * 110 + light * 111;
-      sky[2] += bands * 65 + cyan * 102 + light * 158;
+      const sky = auroraSky(x, y);
 
       const rgb = night.map((v, k) =>
         Math.round(min(255, (v * (1 - fade) + sky[k] * fade) * (1 + (rnd() - 0.5) * 0.055))),
@@ -120,37 +103,9 @@ function buildScene(fade: 0 | 1): Scene | null {
   return { field, pixels: new Uint32Array(b.getImageData(0, 0, W, H).data.buffer) };
 }
 
-// Day side: Himesh's own Windfall meadow (the Vista wallpaper),
-// cover-cropped and pixelated onto the same coarse grid as the
-// night scene so the lens refraction still reads as one piece.
-// The procedural ribbons remain only as a loading fallback.
-function buildMeadowScene(img: HTMLImageElement): Scene | null {
-  const field = document.createElement('canvas');
-  field.width = W; field.height = H;
-  const b = field.getContext('2d');
-  if (!b) return null;
-  const small = document.createElement('canvas');
-  small.width = 111; small.height = 50;
-  const sb = small.getContext('2d');
-  if (!sb) return null;
-  const scale = Math.max(111 / img.naturalWidth, 50 / img.naturalHeight);
-  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-  // bias the crop toward the grass/sky boundary of the meadow
-  sb.drawImage(img, (111 - w) / 2, (50 - h) * 0.38, w, h);
-  b.imageSmoothingEnabled = false;
-  b.drawImage(small, 0, 0, W, H);
-  // gentle Vista grade: lift saturation feel with a green-sky wash
-  const grad = b.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(120,180,230,0.10)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0)');
-  grad.addColorStop(1, 'rgba(30,90,40,0.16)');
-  b.fillStyle = grad; b.fillRect(0, 0, W, H);
-  return { field, pixels: new Uint32Array(b.getImageData(0, 0, W, H).data.buffer) };
-}
-
-function buildLensKit(dayScene?: Scene | null): LensKit | null {
+function buildLensKit(): LensKit | null {
   const night = buildScene(0);
-  const day = dayScene ?? buildScene(1);
+  const day = buildScene(1);
   if (!night || !day) return null;
 
   const lens = document.createElement('canvas');
@@ -353,12 +308,6 @@ export default function LensSwitch({
   useEffect(() => {
     kitRef.current = buildLensKit();
     draw();
-    const img = new Image();
-    img.onload = () => {
-      const meadow = buildMeadowScene(img);
-      if (meadow) { kitRef.current = buildLensKit(meadow); draw(); }
-    };
-    img.src = `${process.env.PUBLIC_URL || ''}/images/windfall-meadow.webp`;
     return () => {
       generationRef.current++;
       cancelAnimationFrame(rafRef.current);
