@@ -13,7 +13,7 @@
 ## Assumptions
 - "My contribution" text assumes you wrote those repositories alone. Correct it if not.
 - CGPA, award, Qubits role and programme applications were taken from your branch.
-- FinTeach stays on the site as private; Rocky does not describe it because nothing public verifies it.
+- FinTeach has since been removed from the site at Himesh's request.
 - LangChain and Arduino are left out of skills: no supporting code found.
 
 ## Not done or not verified

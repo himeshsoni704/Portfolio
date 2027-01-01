@@ -29,7 +29,7 @@ const ROWS = [
     title: 'Quantum computing',
     serif: 'noise, or Eve?',
     body: 'Most of this comes from the QKD work. In a noisy quantum channel, can a model spot an eavesdropper, or is the error rate already telling us enough?',
-    evidence: 'QKD research · Founder, Qubits',
+    evidence: 'QKD research · Core member, Qubits',
   },
   {
     title: 'Computer vision',

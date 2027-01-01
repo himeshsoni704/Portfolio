@@ -1,7 +1,7 @@
 import { PROJECTS } from '../data/projects';
 import { RESEARCH } from '../data/research';
 import { EXPERIMENTS } from '../data/experiments';
-import { PHOTOS, FILM } from '../data/photography';
+import { PHOTOS } from '../data/photography';
 
 // ─────────────────────────────────────────────────────────────
 // WORLD 2 VIRTUAL FILE SYSTEM
@@ -33,8 +33,8 @@ const img = (p: { src: string; alt: string; caption: string }, i: number): FSNod
 });
 
 const PROJECT_FOLDERS: Array<{ id: string; name: string; ids: string[] }> = [
-  { id: 'ai-ml', name: 'AI & ML', ids: ['roadpulse', 'uae-einvoicing-gap-analyzer', 'letter-of-credit-automation'] },
-  { id: 'software', name: 'Software', ids: ['terminalai', 'defi-risk-checker', 'finteach', 'crypto-arbitrager', 'cogmap'] },
+  { id: 'ai-ml', name: 'AI & ML', ids: ['roadpulse', 'letter-of-credit-automation'] },
+  { id: 'software', name: 'Software', ids: ['seesha-mira', 'terminalai', 'defi-risk-checker', 'crypto-arbitrager', 'cogmap'] },
   { id: 'hardware-simulation', name: 'Hardware & Simulation', ids: ['indoor-rf-simulator', 'esp32-csi-motion-radar'] },
   { id: 'creative', name: 'Creative', ids: ['pixelator'] },
 ];
@@ -99,9 +99,7 @@ export const FS_ROOT: FSNode = {
           name: 'Film',
           type: 'folder',
           children: [
-            { id: 'film-poster', name: 'Film Poster', type: 'image', kind: 'JPEG image', src: FILM.poster.src, alt: FILM.poster.alt },
-            { id: 'film-bts-1', name: 'BTS_001', type: 'image', kind: 'JPEG image', src: FILM.bts[0].src, alt: FILM.bts[0].alt },
-            { id: 'film-bts-2', name: 'BTS_002', type: 'image', kind: 'JPEG image', src: FILM.bts[1].src, alt: FILM.bts[1].alt },
+            { id: 'film-transit', name: 'Transit film (yet to release)', type: 'image', kind: 'Film', src: '', alt: 'Transit film, not yet released' },
           ],
         },
       ],

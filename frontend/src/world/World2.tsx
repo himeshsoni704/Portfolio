@@ -9,7 +9,7 @@ import { ResumeApp, ContactApp } from './apps';
 import { AppIcon, type IconKey } from '../win/icons';
 import RockyChat from '../win/RockyChat';
 import BootScreen, { LoginScreen } from '../BootLogin';
-import { PHOTOS, FILM } from '../data/photography';
+import { PHOTOS } from '../data/photography';
 import PixelatorApp from '../sections/PixelatorApp';
 import AuroraWallpaper from '../components/AuroraWallpaper';
 import ClockGadget, { useNow } from './ClockGadget';

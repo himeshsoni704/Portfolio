@@ -2,7 +2,7 @@
 title: Skills
 category: skills
 version: 1
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 ## Programming
 - id: programming
@@ -12,7 +12,7 @@ Languages used across projects and coursework.
 
 ## Machine Learning and Computer Vision
 - id: ml-cv
-- skills: PyTorch, scikit-learn, OpenCV
+- skills: PyTorch, scikit-learn, OpenCV, Semantic segmentation, Vision Transformers, Uncertainty estimation, SHAP
 
 Used in the research repositories.
 
@@ -24,7 +24,7 @@ Used in TerminalAI and related experiments.
 
 ## Software Development
 - id: software
-- skills: FastAPI, Flask, React, MySQL, Git, GitHub, Linux
+- skills: FastAPI, Flask, React, Next.js, SQLAlchemy, MySQL, Git, GitHub, Linux
 
 Used to build and ship applications.
 
@@ -42,6 +42,6 @@ Used for quantum communication study and simulation.
 
 ## Creative
 - id: creative
-- skills: Photography, Filmmaking, DaVinci Resolve, Spline, Creative coding
+- skills: Photography, Videography, Filmmaking, Visual design, DaVinci Resolve, Spline, Creative coding
 
 The other half of the work.

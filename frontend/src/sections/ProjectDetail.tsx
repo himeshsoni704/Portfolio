@@ -103,6 +103,13 @@ export default function ProjectDetail({ id }: { id: string }) {
           ))}
         </dl>
 
+        {project.screenshot && (
+          <figure data-testid="detail-screenshot" className="mt-14">
+            <img src={project.screenshot.src} alt={project.screenshot.alt} loading="lazy" className="w-full border border-[#35383D]" />
+            <figcaption className="mt-3 text-[13px] leading-[1.6] text-[#A2A7AD]">{project.screenshot.caption}</figcaption>
+          </figure>
+        )}
+
         {/* media on neutral charcoal, wide container */}
         {Diagram && (
           <figure className="mt-14 border border-[#35383D] bg-[#121212] p-4 md:p-8">

@@ -2,7 +2,7 @@
 title: Other projects
 category: projects
 version: 1
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 ## TerminalAI
 - id: terminalai
@@ -13,13 +13,24 @@ updated: 2026-12-28
 - repo: https://github.com/himeshsoni704/terminalAi
 - keywords: terminal, linux, ollama, local ai, agent
 
-A local Linux assistant that proposes shell commands with a small model on your own machine and runs nothing without confirmation. It grounds answers with retrieval over notes and a system snapshot. The hard part is safety: the model's own safety check is a speed bump, not a sandbox, and it is built and tuned for Fedora.
+A local Linux assistant that proposes shell commands with a small model on your own machine and runs nothing without confirmation. It grounds answers with retrieval over notes and a system snapshot. The hard part is safety: the model's own safety check is a speed bump, not a sandbox, and it is built and tuned for Fedora. Fine-tuning with LoRA or QLoRA is a planned extension, not implemented.
+
+## Seesha / Mira
+- id: mira
+- group: selected
+- category: Real-time Systems | Multimedia
+- status: Active development; end-to-end performance not yet verified
+- tech: Rust, Kotlin, WebRTC, H.264, Android WebView
+- repo: https://github.com/himeshsoni704/seesha
+- keywords: mira, seesha, screen mirroring, screen sharing, casting
+
+Open-source screen mirroring, currently from a Linux or macOS screen to an Android receiver over WebRTC, with Windows planned. The work is low-latency capture, encoding, transport and rendering, and reliable connections over the public internet. No end-to-end performance result is verified yet.
 
 ## RoadPulse
 - id: roadpulse
 - group: selected
 - category: AI | Smart City
-- status: Hackathon build, runs locally
+- status: Runs locally
 - tech: Python, Flask, SQLite, Gemini API, Leaflet
 - repo: https://github.com/himeshsoni704/RoadPulse
 - keywords: road, incident, pothole, smart city, roadpulse
@@ -92,25 +103,14 @@ A browser tool that searches multi-hop conversion paths between currencies and c
 
 A design for a dashboard that estimates drivers' cognitive load from traffic features and suggests routes. The public repository holds the framework and backend structure documents, not the application code.
 
-## Machine Learning for Scheduling Algorithms
-- id: scheduling
+## Temporal Mind (VIPR)
+- id: temporal-mind
 - group: prototype
 - lab: yes
-- category: Research | Machine Learning
-- status: Ongoing research, no results yet
-- tech: Machine learning, Benchmarking
+- category: Research | Neural Signals
+- status: Ongoing student research, no findings yet
+- tech: EEG, Virtual reality
 - repo:
-- keywords: scheduling, scheduler
+- keywords: temporal mind, vipr, eeg, virtual reality, brain
 
-How do machine-learning scheduling approaches compare with conventional strategies, and where are they actually worth it?
-
-## UAE e-Invoicing Gap Analyzer
-- id: einvoicing
-- group: prototype
-- category: Applied AI | FinTech
-- status: In progress, no public repository
-- tech: FastAPI, PHP REST API, MySQL, CSV, Excel, XML
-- repo:
-- keywords: invoice, einvoicing, e-invoicing, uae, compliance
-
-Analyses invoice data and checks readiness against UAE e-invoicing requirements through field mapping and validation.
+A BITS-funded research project by a team of four students on temporal patterns in EEG and physiological signals in virtual reality scenarios. It looks at signal quality, decodability and social interaction settings. One design concern: repeating a task after a poor recording can make it easier through familiarity.

@@ -1,5 +1,5 @@
 // ───────────────────────────────────────────────────────────
-// PHOTOGRAPHY & FILM
+// PHOTOGRAPHY (shown in the Vista desktop)
 // No real photographs in the repo yet. Every slot below is an
 // EMPTY slot (src: '') — the gallery renders it as a clearly
 // marked "Your photo here" frame. No stock imagery is passed
@@ -24,19 +24,3 @@ export const PHOTOS: Photo[] = [
   { src: '', alt: 'Empty photo slot 05', caption: 'Your photo here — 05' },
   { src: '', alt: 'Empty photo slot 06', caption: 'Your photo here — 06' },
 ];
-
-export const FILM = {
-  intro:
-    'I am Vice President of Reflexions, the Photography & Videography Club at BITS Pilani Dubai. I shoot, film and edit, mostly learning by doing it.',
-  poster: {
-    src: '',
-    alt: 'Empty film poster slot',
-    caption: 'Your film poster here',
-  },
-  video: null as string | null, // no film uploaded yet
-  bts: [
-    { src: '', alt: 'Empty behind-the-scenes slot 01', caption: 'Your BTS still here — 01' },
-    { src: '', alt: 'Empty behind-the-scenes slot 02', caption: 'Your BTS still here — 02' },
-  ],
-  gear: ['Cameras', 'Cinematography', 'Editing', 'DaVinci Resolve'],
-};

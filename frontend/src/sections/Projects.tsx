@@ -74,7 +74,7 @@ function TerminalDiagram() {
     <svg viewBox="0 0 640 360" className="h-auto w-full" role="img" aria-label="terminalAi agent loop schematic: prompt, Ollama model, command, observe, with ChromaDB memory">
       {box(40, 60, 150, 'PROMPT', 'YOU, IN THE SHELL')}
       {box(245, 60, 150, 'OLLAMA', 'LOCAL MODEL', true)}
-      {box(450, 60, 150, 'COMMAND', 'PROPOSED + RUN')}
+      {box(450, 60, 150, 'COMMAND', 'YOU CONFIRM IT')}
       {box(450, 220, 150, 'OBSERVE', 'OUTPUT READ BACK')}
       {box(40, 220, 150, 'CHROMADB', 'LOCAL MEMORY')}
       <path d="M190 88 H245 M395 88 H450 M525 116 V220 M450 248 H190 M115 220 V116" fill="none" stroke="var(--silver)" strokeWidth="1.5" />

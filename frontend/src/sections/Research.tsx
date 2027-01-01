@@ -208,7 +208,7 @@ export default function Research() {
                 </div>
               </div>
               <p className="mt-4 text-[12px] italic leading-relaxed text-[var(--silver)]">
-                Haemorrhage-detection retention under severe blur, from a separate experiment of mine. Not reproduced by the public repository and not a published benchmark. {retina.researchQuestion}
+                Haemorrhage-detection retention under severe blur, from a separate experiment. Not reproduced by the public repository and not a published benchmark. {retina.researchQuestion}
               </p>
               <div className="mt-8 border border-[var(--steel)] bg-[var(--graphite)] p-4 md:p-6">
                 <RetinaDiagram />

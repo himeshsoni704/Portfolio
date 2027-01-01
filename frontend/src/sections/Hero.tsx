@@ -30,7 +30,6 @@ const NAV = [
   { label: 'Now', href: '#now' },
   { label: 'Work', href: '#work' },
   { label: 'Research', href: '#research' },
-  { label: 'Photography', href: '#photography' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -372,12 +371,12 @@ export default function Hero() {
             textShadow: '0 1px 18px rgba(11,12,14,0.75)',
           }}
         >
-          I like figuring out how things work.
+          I build things I&apos;m curious about.
         </motion.p>
 
         <motion.div {...rise(0.3)} className="relative z-10 mt-12 max-w-xl">
           <p className="font-grotesk mb-4 text-[15px] font-medium text-[var(--ice,#B8D4E5)]">
-            Computer Science Undergraduate | AI/ML | Computer Vision | Quantum Computing
+            Computer Science Undergraduate | Machine Learning | Computer Vision | Quantum Computing | Systems Engineering
           </p>
           <p
             className="font-mono2 text-[10px] uppercase leading-[1.9] tracking-[0.24em] sm:text-[11px]"

@@ -3,7 +3,6 @@ import Hero from './sections/Hero';
 import Projects from './sections/Projects';
 import Research from './sections/Research';
 import Interests from './sections/Interests';
-import Photography from './sections/Photography';
 import Journey from './sections/Journey';
 import EndSection from './sections/EndSection';
 import Contact from './sections/Contact';
@@ -13,11 +12,11 @@ const World2 = lazy(() => import('./world/World2'));
 import RockyChat from './win/RockyChat';
 import XenoniteRocky from './components/XenoniteRocky';
 import ProjectDetail from './sections/ProjectDetail';
-import CurrentWork, { Toolkit, WorkDetail } from './sections/CurrentWork';
+import CurrentWork, { About, Awards, Toolkit, WorkDetail } from './sections/CurrentWork';
 import { ALL_PROJECTS } from './content';
 
 // WORLD 1 — dark editorial: hero behind glass → selected work →
-// research → interests → photography → timeline → enter my world
+// research → interests → timeline → enter my world
 // (Vista Aero desktop, World 2) → contact. Rocky companion in the
 // right margin lane; chatbot bottom-right.
 
@@ -64,12 +63,13 @@ export default function Site() {
     <>
       <main data-testid="portfolio-site" className="editorial-section">
         <Hero />
+        <About />
         <CurrentWork />
         <Projects />
         <Research />
         <Interests />
         <Toolkit />
-        <Photography />
+        <Awards />
         <Journey />
         <EndSection visit={visit} onReopen={() => setWorld2(true)} />
         <Contact />

@@ -8,7 +8,7 @@ import json
 from config import settings
 from knowledge import FRONTEND_JSON, load_documents, website_content
 
-APPROVED_CATEGORIES = {"profile", "education", "projects", "research", "skills", "creative", "contact", "faq"}
+APPROVED_CATEGORIES = {"profile", "education", "projects", "research", "skills", "creative", "contact", "faq", "achievements"}
 APPROVED_TRUST = {"curated"}
 MAX_CHUNK_CHARS = 1200
 

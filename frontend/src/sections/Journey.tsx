@@ -36,7 +36,7 @@ export default function Journey({ onOpenSkills }: { onOpenSkills?: () => void })
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
       <div className="relative mx-auto max-w-[1400px] px-6 md:px-12 lg:pl-16 lg:pr-28">
         <Reveal>
-          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">05 — JOURNEY</p>
+          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">04 — JOURNEY</p>
           <h2 className="font-grotesk mt-6 text-[clamp(2.6rem,7vw,5.5rem)] font-medium uppercase leading-[0.95] tracking-tight">
             So far,<br />
             <span className="font-instrument normal-case italic tracking-normal text-[var(--ice)]">on the record.</span>

@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { ALL_PROJECTS, CURRENT, EDUCATION, SKILLS, contribution } from '../content';
+import { ABOUT, ALL_PROJECTS, AWARDS, CERTIFICATES, CURRENT, EDUCATION, SKILLS, contribution } from '../content';
 import { CV_REQUEST, SITE } from '../lib/site';
 
-// "Currently working on", skills and education, plus the detail page for the
+// About, "Currently working on", awards, skills and education, plus the detail page for the
 // research projects. All text comes from backend/knowledge/*.md.
 
 const section = 'relative border-t border-[var(--steel)] bg-[var(--obsidian)] py-24 text-[var(--frost)] md:py-32';
@@ -42,6 +42,49 @@ export default function CurrentWork() {
             </article>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function About() {
+  return (
+    <section id="about" data-testid="about" className={section}>
+      <div className={wrap}>
+        <p className={eyebrow}>ABOUT</p>
+        <h2 className={heading}>About me</h2>
+        <div className="mt-10 max-w-[68ch] space-y-5 text-[15.5px] leading-relaxed text-[var(--silver)]">
+          {ABOUT.summary.split('\n\n').map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Awards() {
+  const lists = [
+    { label: 'RECOGNITION', title: 'Awards', items: AWARDS },
+    { label: 'LEARNING', title: 'Certificates', items: CERTIFICATES },
+  ];
+  return (
+    <section id="awards" data-testid="awards" className={section}>
+      <div className={`${wrap} grid gap-16 lg:grid-cols-2`}>
+        {lists.map((l) => (
+          <div key={l.title}>
+            <p className={eyebrow}>{l.label}</p>
+            <h2 className={heading}>{l.title}</h2>
+            <ul className="mt-10">
+              {l.items.map((a) => (
+                <li key={a.id} className="border-t border-[var(--steel)] py-4">
+                  <p className="font-grotesk text-[17px] font-medium">{a.title}</p>
+                  <p className="mt-1 text-[14px] leading-relaxed text-[var(--silver)]">{a.summary}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   );

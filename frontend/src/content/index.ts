@@ -19,12 +19,15 @@ const inFile = (file: string) => SECTIONS.filter((s) => s.file === file);
 export const contribution = (s: Section) => s.details.find((d) => d.title === 'Contribution')?.text ?? '';
 
 export const PROFILE = byId('profile');
+export const ABOUT = byId('about');
 export const COMMUNITY = byId('community');
 export const CONTACT = byId('contact');
 export const CREATIVE = byId('photography');
 export const EDUCATION = inFile('education.md');
 export const INTERESTS = inFile('research.md');
 export const SKILLS = inFile('skills.md');
+export const AWARDS = inFile('achievements.md').filter((s) => s.group === 'award');
+export const CERTIFICATES = inFile('achievements.md').filter((s) => s.group === 'certificate');
 export const ALL_PROJECTS = [...inFile('active_projects.md'), ...inFile('completed_projects.md')];
 export const CURRENT = ALL_PROJECTS.filter((p) => p.group === 'current');
 export const SELECTED = ALL_PROJECTS.filter((p) => p.group === 'selected');

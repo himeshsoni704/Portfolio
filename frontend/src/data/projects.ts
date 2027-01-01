@@ -23,6 +23,8 @@ export type Project = {
   challenge?: string;
   how?: string[];
   outcome?: string;
+  /** A real screenshot of the project, served from public/screens. */
+  screenshot?: { src: string; alt: string; caption: string };
 };
 
 export const PROJECTS: Project[] = [
@@ -55,18 +57,23 @@ export const PROJECTS: Project[] = [
     outcome: 'The reporting pipeline works. Detection accuracy has not been validated yet.',
   },
   {
-    id: 'finteach',
-    title: 'FinTeach',
-    status: 'PRIVATE',
-    category: 'Bank Security',
-    description: 'A bank-security tool. Private for now.',
-    technologies: ['Security', 'Banking'],
-    github: null,
+    id: 'seesha-mira',
+    title: 'Seesha / Mira',
+    status: 'PUBLIC',
+    category: 'Real-time Systems',
+    description: 'Mirrors a Linux or macOS screen to Android over WebRTC. In development: performance is not yet verified.',
+    technologies: ['Rust', 'Kotlin', 'WebRTC', 'H.264'],
+    github: 'https://github.com/himeshsoni704/seesha',
     demo: null,
-    featured: false,
+    featured: true,
   },
   {
     id: 'indoor-rf-simulator',
+    screenshot: {
+      src: '/screens/indoor-rf.png',
+      alt: 'Simulator showing a floor plan with routers and agents, an RF coverage heatmap, a crowd density map and live statistics',
+      caption: 'The browser version running. All values are simulated.',
+    },
     title: 'Indoor RF Simulator',
     status: 'PUBLIC',
     category: 'Simulation · RF',
@@ -144,29 +151,6 @@ export const PROJECTS: Project[] = [
     github: 'https://github.com/himeshsoni704/crypto-arbitrager',
     demo: null,
     featured: false,
-  },
-  {
-    id: 'uae-einvoicing-gap-analyzer',
-    title: 'UAE e-Invoicing Gap Analyzer',
-    status: 'ONGOING',
-    category: 'AI · FinTech',
-    description:
-      'A system that checks invoice data against UAE e-invoicing requirements and flags gaps. Still in progress.',
-    technologies: [
-      'AI / LLMs',
-      'FastAPI',
-      'PHP REST API',
-      'MySQL',
-      'CSV',
-      'Excel',
-      'XML',
-      'Field Mapping',
-      'Validation',
-      'Compliance Analysis',
-    ],
-    github: null,
-    demo: null,
-    featured: true,
   },
   {
     id: 'letter-of-credit-automation',

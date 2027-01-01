@@ -8,6 +8,7 @@
     {"name": "privacy", "phrases": ["privacy", "store", "stored", "data do you keep", "remember me"], "answer": "section:privacy"},
     {"name": "current", "phrases": ["current", "currently", "ongoing", "active", "working on", "right now"], "answer": "group:current"},
     {"name": "completed", "phrases": ["completed", "finished", "built", "projects", "project"], "answer": "group:selected"},
+    {"name": "awards", "phrases": ["award", "awards", "achievement", "achievements", "certificate", "certificates", "certification", "certifications", "courses", "won"], "answer": "category:achievements"},
     {"name": "education", "phrases": ["study", "studies", "studying", "education", "academic", "degree", "university", "college"], "answer": "category:education"},
     {"name": "skills", "phrases": ["skill", "skills", "technologies", "stack", "languages", "programming", "tools"], "answer": "category:skills"},
     {"name": "research", "phrases": ["research", "interests", "interested"], "answer": "category:research"},

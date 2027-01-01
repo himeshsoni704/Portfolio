@@ -28,7 +28,7 @@ with sync_playwright() as s:
         shot=lambda n: p.screenshot(path=f'{OUT}/{tag}-{n}.png')
         shot('landing')
         def landing():
-            expect(p.get_by_text('Computer Science Undergraduate | AI/ML')).to_be_visible()
+            expect(p.get_by_text('Computer Science Undergraduate | Machine Learning')).to_be_visible()
             for l in ['Request CV','Contact ↓','Explore my desktop','GitHub']: expect(p.get_by_role('link', name=l).first).to_be_visible()
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'horizontal overflow'
             body=p.inner_text('body'); assert '[ADD' not in body

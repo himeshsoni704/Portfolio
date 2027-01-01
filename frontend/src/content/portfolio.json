@@ -1,6 +1,139 @@
 {
  "sections": [
   {
+   "title": "IAPT Chemistry District Topper",
+   "details": [],
+   "id": "iapt",
+   "group": "award",
+   "keywords": [
+    "iapt",
+    "district topper"
+   ],
+   "summary": "Recognised as a District Topper in Chemistry through the Indian Association of Physics Teachers.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "NSEC 2023, Centre Top 10%",
+   "details": [],
+   "id": "nsec",
+   "group": "award",
+   "keywords": [
+    "nsec",
+    "olympiad",
+    "icho"
+   ],
+   "summary": "Placed in the Centre Top 10% of 40 candidates at the examination centre, National Standard Examination in Chemistry, 26 November 2023. This is a centre ranking, not a national one. NSEC is part of the selection pathway to the International Chemistry Olympiad.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "Academic Excellence Award",
+   "details": [],
+   "id": "excellence",
+   "group": "award",
+   "keywords": [
+    "academic excellence"
+   ],
+   "summary": "Second rank in first-year academic performance, BITS Pilani, Dubai Campus.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "Art competition, top 1% shortlisting",
+   "details": [],
+   "id": "art",
+   "group": "award",
+   "keywords": [
+    "art",
+    "painting",
+    "artwork"
+   ],
+   "summary": "An original artwork shortlisted among the top 1% of submissions.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "SPARKS'25 JASHN, Photography Winner",
+   "details": [],
+   "id": "sparks",
+   "group": "award",
+   "keywords": [
+    "sparks",
+    "jashn"
+   ],
+   "summary": "Winner in photography at the university event.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "RIFT CTF, 7th of 22",
+   "details": [],
+   "id": "rift",
+   "group": "award",
+   "keywords": [
+    "rift",
+    "ctf",
+    "capture the flag"
+   ],
+   "summary": "Ranked 7th out of 22 participants in the RIFT Capture The Flag competition.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "Remote Sensing and GIS for Environment, IIRS ISRO",
+   "details": [],
+   "id": "iirs-gis",
+   "group": "certificate",
+   "keywords": [
+    "iirs",
+    "isro",
+    "remote sensing",
+    "gis"
+   ],
+   "summary": "Online summer school by the Indian Institute of Remote Sensing, Dehradun. 26 to 30 July 2021, 10 hours.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "Overview of Space Science and Technology, IIRS ISRO",
+   "details": [],
+   "id": "iirs-space",
+   "group": "certificate",
+   "keywords": [
+    "iirs",
+    "isro",
+    "space science"
+   ],
+   "summary": "Course for school students by the Indian Institute of Remote Sensing, Dehradun. 6 June to 5 July 2022, 12 hours.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "Python Course for Beginners: Mastering Essentials, Udemy",
+   "details": [],
+   "id": "udemy-python",
+   "group": "certificate",
+   "keywords": [
+    "udemy"
+   ],
+   "summary": "121 video tutorials, 16 modules and 10 challenges.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
+   "title": "Machine Learning, Udemy",
+   "details": [],
+   "id": "udemy-ml",
+   "group": "certificate",
+   "keywords": [
+    "udemy"
+   ],
+   "summary": "An online Machine Learning course. The exact course title is not documented yet.",
+   "category": "achievements",
+   "file": "achievements.md"
+  },
+  {
    "title": "Reliability-Aware Diabetic Retinopathy Screening",
    "details": [
     {
@@ -33,7 +166,7 @@
     },
     {
      "title": "Experimental setup",
-     "text": "Designed for EyePACS photographs with EyeQ quality labels, with external evaluation on a supplied cohort file."
+     "text": "Designed for EyePACS photographs with EyeQ quality labels, with external evaluation on a supplied cohort file. DeepDRiD, FQS and DDR are also being explored. The evaluation setup is designed around five seeds, three model families and eight degradation types at five severity levels."
     },
     {
      "title": "Results",
@@ -193,7 +326,7 @@
     },
     {
      "title": "Results",
-     "text": "One recorded run reached 0.6598 mIoU, with 12.46M pixels corrected and 10.02M damaged out of 485M valid. It is not a benchmark claim, and it predates the current research revision."
+     "text": "One recorded run reached 0.6598 mIoU, with 12.46M pixels corrected and 10.02M damaged out of 485M valid. It is not a benchmark claim, and it predates the current research revision. In the same records the coarse model alone scored 0.6529 mIoU in 581 ms and selective refinement 0.6598 in 1,322 ms, so refinement was not faster. A separate specialist experiment reached 0.7004, which is not the overall system result."
     },
     {
      "title": "Limitations",
@@ -336,7 +469,32 @@
     "local ai",
     "agent"
    ],
-   "summary": "A local Linux assistant that proposes shell commands with a small model on your own machine and runs nothing without confirmation. It grounds answers with retrieval over notes and a system snapshot. The hard part is safety: the model's own safety check is a speed bump, not a sandbox, and it is built and tuned for Fedora.",
+   "summary": "A local Linux assistant that proposes shell commands with a small model on your own machine and runs nothing without confirmation. It grounds answers with retrieval over notes and a system snapshot. The hard part is safety: the model's own safety check is a speed bump, not a sandbox, and it is built and tuned for Fedora. Fine-tuning with LoRA or QLoRA is a planned extension, not implemented.",
+   "file": "completed_projects.md"
+  },
+  {
+   "title": "Seesha / Mira",
+   "details": [],
+   "id": "mira",
+   "group": "selected",
+   "category": "projects",
+   "status": "Active development; end-to-end performance not yet verified",
+   "tech": [
+    "Rust",
+    "Kotlin",
+    "WebRTC",
+    "H.264",
+    "Android WebView"
+   ],
+   "repo": "https://github.com/himeshsoni704/seesha",
+   "keywords": [
+    "mira",
+    "seesha",
+    "screen mirroring",
+    "screen sharing",
+    "casting"
+   ],
+   "summary": "Open-source screen mirroring, currently from a Linux or macOS screen to an Android receiver over WebRTC, with Windows planned. The work is low-latency capture, encoding, transport and rendering, and reliable connections over the public internet. No end-to-end performance result is verified yet.",
    "file": "completed_projects.md"
   },
   {
@@ -345,7 +503,7 @@
    "id": "roadpulse",
    "group": "selected",
    "category": "projects",
-   "status": "Hackathon build, runs locally",
+   "status": "Runs locally",
    "tech": [
     "Python",
     "Flask",
@@ -503,49 +661,26 @@
    "file": "completed_projects.md"
   },
   {
-   "title": "Machine Learning for Scheduling Algorithms",
+   "title": "Temporal Mind (VIPR)",
    "details": [],
-   "id": "scheduling",
+   "id": "temporal-mind",
    "group": "prototype",
    "lab": "yes",
    "category": "projects",
-   "status": "Ongoing research, no results yet",
+   "status": "Ongoing student research, no findings yet",
    "tech": [
-    "Machine learning",
-    "Benchmarking"
+    "EEG",
+    "Virtual reality"
    ],
    "repo": "",
    "keywords": [
-    "scheduling",
-    "scheduler"
+    "temporal mind",
+    "vipr",
+    "eeg",
+    "virtual reality",
+    "brain"
    ],
-   "summary": "How do machine-learning scheduling approaches compare with conventional strategies, and where are they actually worth it?",
-   "file": "completed_projects.md"
-  },
-  {
-   "title": "UAE e-Invoicing Gap Analyzer",
-   "details": [],
-   "id": "einvoicing",
-   "group": "prototype",
-   "category": "projects",
-   "status": "In progress, no public repository",
-   "tech": [
-    "FastAPI",
-    "PHP REST API",
-    "MySQL",
-    "CSV",
-    "Excel",
-    "XML"
-   ],
-   "repo": "",
-   "keywords": [
-    "invoice",
-    "einvoicing",
-    "e-invoicing",
-    "uae",
-    "compliance"
-   ],
-   "summary": "Analyses invoice data and checks readiness against UAE e-invoicing requirements through field mapping and validation.",
+   "summary": "A BITS-funded research project by a team of four students on temporal patterns in EEG and physiological signals in virtual reality scenarios. It looks at signal quality, decodability and social interaction settings. One design concern: repeating a task after a poor recording can make it easier through familiarity.",
    "file": "completed_projects.md"
   },
   {
@@ -565,7 +700,7 @@
    "title": "Photography and filmmaking",
    "details": [],
    "id": "photography",
-   "summary": "Himesh experiments with cameras, photography and filmmaking, and is Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai. He describes himself as not a videographer. Editing is done in DaVinci Resolve. The pictures currently in the desktop's Photo Viewer are sample images, not his photographs. Photography is on Instagram at @hx.cr3.",
+   "summary": "Himesh enjoys composition, light, colour and visual storytelling, experiments with photography and filmmaking, and is Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai. He describes himself as not a videographer. Editing is done in DaVinci Resolve. Equipment: Canon EOS 250D, Samsung Galaxy S20 Ultra and OnePlus Nord CE 3 Lite. The pictures currently in the desktop's Photo Viewer are sample images, not his photographs. Photography is on Instagram at @hx.cr3. A transit film is in the works; its name is not released yet.",
    "category": "creative",
    "file": "creative_work.md"
   },
@@ -604,7 +739,7 @@
    "title": "How is this website organised?",
    "details": [],
    "id": "site",
-   "summary": "The landing page shows the profile, current work, selected projects, research, interests, skills, education, photography and contact details. The Vista desktop (Explore my desktop) holds the same work as apps and folders.",
+   "summary": "The landing page shows the profile, current work, selected projects, research, interests, skills, education, awards and contact details. The Vista desktop (Explore my desktop) holds the same work as apps and folders.",
    "category": "faq",
    "file": "faq.md"
   },
@@ -628,11 +763,19 @@
    "title": "Himesh Soni",
    "details": [],
    "id": "profile",
-   "headline": "Computer Science Undergraduate | AI/ML | Computer Vision | Quantum Computing",
+   "headline": "Computer Science Undergraduate | Machine Learning | Computer Vision | Quantum Computing | Systems Engineering",
    "currently": "Currently exploring reliability in medical AI, machine-learning-based quantum communication monitoring and efficient visual perception systems.",
    "motto": "I build things I'm curious about.",
    "location": "Dubai, UAE",
-   "summary": "I am interested in building intelligent systems that combine machine learning, computer vision and computational research. My work spans research-driven experimentation, model development and practical software engineering.",
+   "summary": "I'm a Computer Science undergraduate at BITS Pilani, Dubai Campus, interested in understanding, designing and building intelligent systems. My interests span machine learning, computer vision, quantum computing, computer architecture and intelligent computing systems.",
+   "category": "profile",
+   "file": "profile.md"
+  },
+  {
+   "title": "About me",
+   "details": [],
+   "id": "about",
+   "summary": "My curiosity didn't begin with computer science. I've always been interested in how things work, whether that meant exploring chemistry, learning about space science, experimenting with visual art or eventually getting deeper into computing.\n\nI ask a lot of why and how questions and like approaching unfamiliar ideas from first principles. I don't look for the most complicated solution. I look for one that makes sense, works reliably and can be understood.\n\nPhotography, filmmaking and visual art give me a different perspective on observation and problem-solving. Still learning. Still experimenting. Still building.",
    "category": "profile",
    "file": "profile.md"
   },
@@ -640,7 +783,7 @@
    "title": "Leadership and community",
    "details": [],
    "id": "community",
-   "summary": "I founded Qubits, a student quantum computing club, where I am Quantum Security Head and run introductory workshops and quantum-security sessions. I am Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai.\n\nI have applied to the ETH Zurich Student Summer Research Fellowship 2027 and the University of Tokyo UTRIP 2027 programme. Both outcomes are awaited.",
+   "summary": "I am a core member of Qubits, the student quantum computing club, working on quantum security: I run introductory workshops and quantum-security sessions. I have been Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai since 2024.",
    "category": "profile",
    "file": "profile.md"
   },
@@ -650,9 +793,9 @@
    "id": "interest-ml",
    "topics": [
     "Model reliability",
-    "Uncertainty",
-    "Adaptive inference",
-    "Intelligent systems"
+    "Uncertainty estimation",
+    "Explainable AI",
+    "Adaptive inference"
    ],
    "summary": "When can a model's output be trusted, and what did it actually learn?",
    "category": "research",
@@ -679,7 +822,7 @@
    "topics": [
     "Quantum communication",
     "Quantum key distribution",
-    "Computational monitoring",
+    "Quantum machine learning",
     "Quantum simulation"
    ],
    "summary": "Telling an eavesdropper apart from ordinary channel noise in simulated quantum key distribution.",
@@ -692,9 +835,9 @@
    "id": "interest-systems",
    "topics": [
     "Computer architecture",
-    "Sensing",
     "Efficient computation",
-    "Integrated systems"
+    "Real-time multimedia",
+    "Human-computer interaction"
    ],
    "summary": "Systems built to understand how things actually work, from Wi-Fi sensing to radio propagation.",
    "category": "research",
@@ -723,7 +866,11 @@
    "skills": [
     "PyTorch",
     "scikit-learn",
-    "OpenCV"
+    "OpenCV",
+    "Semantic segmentation",
+    "Vision Transformers",
+    "Uncertainty estimation",
+    "SHAP"
    ],
    "summary": "Used in the research repositories.",
    "category": "skills",
@@ -752,6 +899,8 @@
     "FastAPI",
     "Flask",
     "React",
+    "Next.js",
+    "SQLAlchemy",
     "MySQL",
     "Git",
     "GitHub",
@@ -793,7 +942,9 @@
    "id": "creative",
    "skills": [
     "Photography",
+    "Videography",
     "Filmmaking",
+    "Visual design",
     "DaVinci Resolve",
     "Spline",
     "Creative coding"
@@ -877,6 +1028,22 @@
      "project"
     ],
     "answer": "group:selected"
+   },
+   {
+    "name": "awards",
+    "phrases": [
+     "award",
+     "awards",
+     "achievement",
+     "achievements",
+     "certificate",
+     "certificates",
+     "certification",
+     "certifications",
+     "courses",
+     "won"
+    ],
+    "answer": "category:achievements"
    },
    {
     "name": "education",

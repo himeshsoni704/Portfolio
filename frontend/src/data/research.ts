@@ -58,15 +58,14 @@ export const RESEARCH: ResearchEntry[] = [
     label: 'EXPERIMENT',
   },
   {
-    id: 'ml-scheduling',
-    title: 'Machine Learning for Scheduling Algorithms',
+    id: 'temporal-mind',
+    title: 'Temporal Mind (VIPR)',
     status: 'ONGOING RESEARCH',
     description:
-      'Looking at whether ML helps with scheduling problems, and how it compares with standard scheduling methods.',
-    researchQuestion:
-      'How do ML-based scheduling approaches compare with conventional scheduling strategies — and where are they actually worth it?',
-    topics: ['Machine Learning', 'Scheduling Algorithms', 'Benchmarking'],
-    notes: ['This is ongoing research. No final result yet.'],
+      'A BITS-funded research project by a team of four students on temporal patterns in EEG and physiological signals in virtual reality scenarios.',
+    researchQuestion: 'How do signal quality, repeat trials and task familiarity affect what can be read from these signals?',
+    topics: ['EEG', 'Virtual Reality', 'Physiological Signals', 'Temporal Graphs', 'Signal Quality'],
+    notes: ['No findings yet. Scenario ideas are not results.'],
   },
   {
     id: 'retinal-grading-reliability',

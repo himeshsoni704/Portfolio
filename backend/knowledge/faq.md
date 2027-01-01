@@ -7,7 +7,7 @@ updated: 2026-12-28
 ## How is this website organised?
 - id: site
 
-The landing page shows the profile, current work, selected projects, research, interests, skills, education, photography and contact details. The Vista desktop (Explore my desktop) holds the same work as apps and folders.
+The landing page shows the profile, current work, selected projects, research, interests, skills, education, awards and contact details. The Vista desktop (Explore my desktop) holds the same work as apps and folders.
 
 ## Where is the CV?
 - id: cv

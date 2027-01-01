@@ -2,7 +2,7 @@
 title: Current work
 category: projects
 version: 1
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 ## Reliability-Aware Diabetic Retinopathy Screening
 - id: retinopathy
@@ -38,7 +38,7 @@ A fundus photo goes to a quality assessor, a degradation estimator covering eigh
 ResNet-50, ViT-B/16 and RETFound-MAE backbone options, per-seed temperature calibration, test-time augmentation and ensemble averaging.
 
 ### Experimental setup
-Designed for EyePACS photographs with EyeQ quality labels, with external evaluation on a supplied cohort file.
+Designed for EyePACS photographs with EyeQ quality labels, with external evaluation on a supplied cohort file. DeepDRiD, FQS and DDR are also being explored. The evaluation setup is designed around five seeds, three model families and eight degradation types at five severity levels.
 
 ### Results
 A CPU smoke run on generated images exercises the whole pipeline. No benchmark or clinical results are claimed.
@@ -137,7 +137,7 @@ Staged training with held-out selector data, threshold calibration, optional ref
 DeepGlobe land cover, six classes, 81 images at 2448 by 2448, on an RTX 4500 Ada.
 
 ### Results
-One recorded run reached 0.6598 mIoU, with 12.46M pixels corrected and 10.02M damaged out of 485M valid. It is not a benchmark claim, and it predates the current research revision.
+One recorded run reached 0.6598 mIoU, with 12.46M pixels corrected and 10.02M damaged out of 485M valid. It is not a benchmark claim, and it predates the current research revision. In the same records the coarse model alone scored 0.6529 mIoU in 581 ms and selective refinement 0.6598 in 1,322 ms, so refinement was not faster. A separate specialist experiment reached 0.7004, which is not the overall system result.
 
 ### Limitations
 No coarse-only or all-high comparison table yet, rangeland is a weak class, one run only, and novelty is not claimed.

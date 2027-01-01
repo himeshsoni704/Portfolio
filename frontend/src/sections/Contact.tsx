@@ -58,7 +58,7 @@ export default function Contact() {
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
       <div className="relative mx-auto max-w-[1400px] px-6 md:px-12 lg:pl-16 lg:pr-28">
         <Reveal>
-          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">07 — CONTACT</p>
+          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">06 — CONTACT</p>
           <h2 className="font-grotesk mt-6 text-[clamp(2.6rem,7vw,5.5rem)] font-medium uppercase leading-[0.95] tracking-tight">
             Have something<br />
             <span className="font-instrument normal-case italic tracking-normal text-[var(--ice)]">interesting?</span>
@@ -100,7 +100,7 @@ export default function Contact() {
             BITS Pilani Dubai · CS 2024–2028
           </p>
           <p className="font-mono2 text-[9px] uppercase tracking-[0.3em] text-[var(--silver)]">
-            © 2026 · Himesh Soni
+            © 2027 · Himesh Soni
           </p>
         </footer>
       </div>

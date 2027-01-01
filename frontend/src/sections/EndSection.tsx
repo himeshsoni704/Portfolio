@@ -34,7 +34,7 @@ export default function EndSection({ onReopen, visit }: { onReopen?: () => void;
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">06 — ENTER MY WORLD</p>
+          <p className="font-mono2 text-[11px] tracking-[0.4em] text-[var(--silver)]">05 — ENTER MY WORLD</p>
           <h2 className="font-grotesk mt-8 text-[clamp(3rem,10vw,8rem)] font-medium uppercase leading-[0.92] tracking-tight">
             Wanna know
             <span className="font-instrument block normal-case italic tracking-normal text-[var(--ice)]">more?</span>

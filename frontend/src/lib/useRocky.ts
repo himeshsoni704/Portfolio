@@ -15,7 +15,7 @@ export type Msg = {
 };
 
 const ACTIONS = ['OPEN_CURRENT_WORK', 'OPEN_RESEARCH_LAB', 'OPEN_PROJECTS', 'OPEN_SKILLS', 'OPEN_EDUCATION', 'OPEN_CREATIVE_STUDIO', 'OPEN_EXPERIMENTS', 'OPEN_CONTACT'] as const;
-const SECTION: Record<string, string> = { OPEN_CURRENT_WORK: 'now', OPEN_RESEARCH_LAB: 'research', OPEN_PROJECTS: 'work', OPEN_SKILLS: 'toolkit', OPEN_EDUCATION: 'education', OPEN_CREATIVE_STUDIO: 'photography', OPEN_EXPERIMENTS: 'research', OPEN_CONTACT: 'contact' };
+const SECTION: Record<string, string> = { OPEN_CURRENT_WORK: 'now', OPEN_RESEARCH_LAB: 'research', OPEN_PROJECTS: 'work', OPEN_SKILLS: 'toolkit', OPEN_EDUCATION: 'education', OPEN_CREATIVE_STUDIO: 'interests', OPEN_EXPERIMENTS: 'research', OPEN_CONTACT: 'contact' };
 const APP: Record<string, string> = { OPEN_CURRENT_WORK: 'investigating', OPEN_RESEARCH_LAB: 'investigating', OPEN_PROJECTS: 'built', OPEN_SKILLS: 'skills', OPEN_EDUCATION: 'timeline', OPEN_CREATIVE_STUDIO: 'pictures', OPEN_EXPERIMENTS: 'experiments', OPEN_CONTACT: 'contact' };
 
 /** Only the fixed actions above do anything; anything else is ignored. */
