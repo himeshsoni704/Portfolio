@@ -5,7 +5,7 @@ import { RESEARCH } from '../data/research';
 // ─────────────────────────────────────────────────────────────
 // RESEARCH — three investigations, honest labels.
 // QKD: unpublished, qualitative only (no AUROC/F1 claimed).
-// Retinopathy: his degradation experiment, figures labelled.
+// Retinopathy: co-authored haemorrhage study, manuscript figures, labelled.
 // SegFormer: 0.6598 mIoU as large typography.
 // ─────────────────────────────────────────────────────────────
 
@@ -105,9 +105,9 @@ function RetinaDiagram() {
       {eye(110, false)}
       {eye(380, true)}
       <text x="110" y="196" textAnchor="middle" fill="var(--frost)" fontSize="10" letterSpacing="2.5" fontFamily="'IBM Plex Mono',monospace">CLEAN — LESIONS VISIBLE</text>
-      <text x="380" y="196" textAnchor="middle" fill="var(--ice)" fontSize="10" letterSpacing="2.5" fontFamily="'IBM Plex Mono',monospace">BLURRED — SIGNAL GONE</text>
+      <text x="380" y="196" textAnchor="middle" fill="var(--ice)" fontSize="10" letterSpacing="2.5" fontFamily="'IBM Plex Mono',monospace">BLURRED — HARDER TO FIND</text>
       <text x="245" y="98" textAnchor="middle" fill="var(--silver)" fontSize="18">→</text>
-      <text x="20" y="238" fill="var(--silver)" fontSize="10" letterSpacing="3" fontFamily="'IBM Plex Mono',monospace">FIG. 05 — DEGRADATION ERASES THE EVIDENCE (SCHEMATIC)</text>
+      <text x="20" y="238" fill="var(--silver)" fontSize="10" letterSpacing="3" fontFamily="'IBM Plex Mono',monospace">FIG. 05 — BLUR ON THE LESION (SCHEMATIC)</text>
     </svg>
   );
 }
@@ -191,24 +191,24 @@ export default function Research() {
                 When the image degrades, should the model still <span className="font-instrument italic text-[var(--ice)]">answer?</span>
               </h3>
               <p className="mt-5 text-[15px] leading-relaxed text-[var(--silver)]">
-                Diabetic retinopathy grading when image quality drops. The idea is simple: flag unreliable images instead of grading them anyway.
+                A matched-control study: does a detector lose a retinal haemorrhage more often when the blur sits on it than beside it?
               </p>
               <div className="mt-9 grid grid-cols-2 border border-[var(--steel)]">
                 <div className="border-r border-[var(--steel)] p-6">
-                  <p className="font-grotesk text-5xl font-medium tracking-tight text-[var(--ice)] md:text-6xl">28.9%</p>
+                  <p className="font-grotesk text-5xl font-medium tracking-tight text-[var(--ice)] md:text-6xl">−45.4</p>
                   <p className="font-mono2 mt-3 text-[9px] uppercase leading-relaxed tracking-[0.25em] text-[var(--silver)]">
-                    Retained, blur on the lesion
+                    Points, DDR test set
                   </p>
                 </div>
                 <div className="p-6">
-                  <p className="font-grotesk text-5xl font-medium tracking-tight md:text-6xl">97.4%</p>
+                  <p className="font-grotesk text-5xl font-medium tracking-tight md:text-6xl">−32.2</p>
                   <p className="font-mono2 mt-3 text-[9px] uppercase leading-relaxed tracking-[0.25em] text-[var(--silver)]">
-                    Retained, blur nearby
+                    Points, TJDR test set
                   </p>
                 </div>
               </div>
               <p className="mt-4 text-[12px] italic leading-relaxed text-[var(--silver)]">
-                Haemorrhage-detection retention under severe blur, from a separate experiment. Not reproduced by the public repository and not a published benchmark. {retina.researchQuestion}
+                Change in haemorrhages still detected when severe defocus is on the lesion instead of nearby, stronger detectors. The blur is synthetic; in natural repeat photographs the effect is still open. Manuscript in preparation, not peer reviewed. Himesh Soni, Aryan Venugopalan, Neil Laturkar and Arjav Geyal Bhatt.
               </p>
               <div className="mt-8 border border-[var(--steel)] bg-[var(--graphite)] p-4 md:p-6">
                 <RetinaDiagram />

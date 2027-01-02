@@ -8,10 +8,10 @@ import { TimelineApp, SkillsApp, SettingsApp } from './apps';
 import { ResumeApp, ContactApp } from './apps';
 import { AppIcon, type IconKey } from '../win/icons';
 import RockyChat from '../win/RockyChat';
-import BootScreen, { LoginScreen } from '../BootLogin';
+import BootScreen from '../BootLogin';
 import { PHOTOS } from '../data/photography';
 import PixelatorApp from '../sections/PixelatorApp';
-import AuroraWallpaper from '../components/AuroraWallpaper';
+import GrassWallpaper from '../components/GrassWallpaper';
 import ClockGadget, { useNow } from './ClockGadget';
 import { VistaStartMenu, VistaStartOrb } from './StartMenu';
 import { DESKTOP_ICONS, IMPORTANT_ORDER } from './desktopApps';
@@ -24,20 +24,27 @@ import './aero.css';
 // modes, working taskbar + start menu, real file system.
 // ─────────────────────────────────────────────────────────────
 
-type Phase = 'boot' | 'login' | 'desktop' | 'logout';
+type Phase = 'boot' | 'desktop' | 'logout';
 
 export default function World2({ onExit }: { onExit: () => void }) {
   const [night, setNight] = useState(() => sessionStorage.getItem('himeshos-night') === '1');
   const [phase, setPhase] = useState<Phase>('boot');
 
   useEffect(() => {
-    playStartup(); // Vista-style startup chime (respects the sound toggle)
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
   }, []);
+
+  // The startup chime rings as the desktop appears (respects the sound toggle).
+  const chimed = useRef(false);
+  useEffect(() => {
+    if (phase !== 'desktop' || chimed.current) return;
+    chimed.current = true;
+    playStartup();
+  }, [phase]);
 
   useEffect(() => {
     sessionStorage.setItem('himeshos-night', night ? '1' : '0');
@@ -63,8 +70,7 @@ export default function World2({ onExit }: { onExit: () => void }) {
       data-mode={night ? 'night' : 'day'}
       data-phase={phase}
     >
-      {phase === 'boot' && <BootScreen onDone={() => setPhase('login')} />}
-      {phase === 'login' && <LoginScreen onEnter={() => setPhase('desktop')} />}
+      {phase === 'boot' && <BootScreen onDone={() => setPhase('desktop')} />}
       {phase === 'desktop' && (
         <WinManagerProvider night={night} setNight={setNight} exitToPortfolio={exit}>
           <Desktop night={night} setNight={setNight} onExit={exit} />
@@ -207,19 +213,8 @@ function Desktop({
         setSelected(null);
       }}
     >
-      {/* wallpaper — animated aurora, with stars and a moon at night */}
-      <div className="absolute inset-0" aria-hidden="true">
-        <AuroraWallpaper night={night} />
-        {night && (
-          <>
-            <div className="starfield-dark pointer-events-none absolute inset-0" />
-            <div
-              className="pointer-events-none absolute right-[12%] top-[10%] h-24 w-24 rounded-full"
-              style={{ background: 'radial-gradient(circle at 40% 40%, rgba(230,240,255,0.9), rgba(180,200,235,0.25) 60%, transparent 75%)', boxShadow: '0 0 60px rgba(190,215,255,0.5)' }}
-            />
-          </>
-        )}
-      </div>
+      {/* wallpaper — swaying meadow, with fireflies at night */}
+      <GrassWallpaper night={night} />
 
       {/* Vista Sidebar: the clock widget, on wide screens */}
       <div

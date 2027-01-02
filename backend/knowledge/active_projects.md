@@ -9,12 +9,12 @@ updated: 2027-01-01
 - group: current
 - lab: yes
 - category: Medical AI | Computer Vision | Deep Learning
-- status: Pipeline implemented, tested on synthetic data only
+- status: Manuscript in preparation; grading pipeline tested on synthetic data only
 - tech: Python, PyTorch, ResNet-50, ViT-B/16, RETFound-MAE, Logistic regression
 - repo: https://github.com/himeshsoni704/retinopathy
-- keywords: retinopathy, retinal, fundus, diabetic, medical, deferral
+- keywords: retinopathy, retinal, fundus, diabetic, medical, deferral, haemorrhage, blur, paper
 
-Investigating how localized optical degradation and image quality affect diabetic retinopathy grading, risk estimation and prediction deferral.
+Investigating how image degradation affects retinal models: a co-authored study of haemorrhage detection on real photographs, and a separate grading and deferral pipeline.
 
 ### Problem
 A blurred, dark or badly centred fundus photograph still gets a confident grade from a grading model.
@@ -26,7 +26,7 @@ A case that is likely to be wrong should go to a person or be retaken, not be si
 Which signal best predicts that the grader is about to be wrong: image quality, model uncertainty, or a model trained to predict the grader's own errors?
 
 ### Contribution
-I wrote the pipeline in my repository: data preparation, training, calibration, deferral policies and tests.
+Co-authored study with Aryan Venugopalan, Neil Laturkar and Arjav Geyal Bhatt, BITS Pilani Dubai. The grading and deferral pipeline is a separate strand in my repository.
 
 ### Methodology
 Deferral policies are compared at matched coverage (random, confidence, test-time-augmentation entropy, quality, combined and learned signals, and an oracle bound) using AUGRC and risk-coverage curves. Partitions are grouped by patient so both eyes stay together.
@@ -41,16 +41,16 @@ ResNet-50, ViT-B/16 and RETFound-MAE backbone options, per-seed temperature cali
 Designed for EyePACS photographs with EyeQ quality labels, with external evaluation on a supplied cohort file. DeepDRiD, FQS and DDR are also being explored. The evaluation setup is designed around five seeds, three model families and eight degradation types at five severity levels.
 
 ### Results
-A CPU smoke run on generated images exercises the whole pipeline. No benchmark or clinical results are claimed.
+Haemorrhage study (manuscript in preparation, not peer reviewed): defocus, motion blur or contrast loss was applied on each detected haemorrhage or at a nearby location. After a published protocol, the test used 338 photographs from the DDR and TJDR test sets. All 12 endpoints were confirmed in six better-trained detectors and again in six stronger ones. In the stronger detectors severe defocus on the lesion cost 45.4 (DDR) and 32.2 (TJDR) more percentage points of detections than nearby; moderate defocus cost 6.7 and 2.8. DDR-source photographs were in the stronger detectors' training data, so only TJDR is fully external for them. The grading and deferral pipeline has only run on generated images and claims no results.
 
 ### Limitations
-Not yet verified on real retinal cohorts, five-seed training or the official RETFound checkpoint. Synthetic degradations only model real acquisition defects. This is not a medical device.
+The degradation in the haemorrhage study is synthetic, and 141 haemorrhages photographed twice did not show the same dependence, so the effect in naturally degraded photographs is open. No reader study or clinical outcome. The grading pipeline is not yet verified on real cohorts or the official RETFound checkpoint. This is not a medical device.
 
 ### Progress
-Code implemented and smoke-tested.
+Study written up; analysis code and tables are on the publication branch of the repository.
 
 ### Next steps
-A first pilot on real data, then reproducing a paired lesion-centred blur experiment inside this pipeline.
+Finish and submit the manuscript; pilot the grading pipeline on real data.
 
 ## ML-Based Quantum Communication Monitoring
 - id: qkd

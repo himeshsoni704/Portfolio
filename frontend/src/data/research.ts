@@ -72,9 +72,9 @@ export const RESEARCH: ResearchEntry[] = [
     title: 'Reliability-Aware Vision Models for Diabetic Retinopathy Grading',
     status: 'ONGOING RESEARCH',
     description:
-      'Retinal models grade disease severity from fundus images. I am checking what happens when image quality drops, and whether the model can flag unreliable cases instead of answering anyway.',
+      'A co-authored study of whether local blur or contrast loss on a retinal haemorrhage makes a detector miss it more often than the same change beside it, plus a separate grading and deferral pipeline.',
     researchQuestion:
-      'When fundus-image quality deteriorates, can a learned quality mechanism identify unreliable grades and defer those cases instead of trusting every prediction equally?',
+      'Does degrading a small region on a haemorrhage make a detector lose it more often than the same degradation beside it?',
     topics: [
       'Diabetic Retinopathy',
       'Fundus Images',
@@ -86,8 +86,9 @@ export const RESEARCH: ResearchEntry[] = [
       'Deferral',
     ],
     notes: [
-      'In a separate blur experiment, haemorrhage-detection retention under severe blur was 28.9% with the blur on the lesion and 97.4% with it nearby. The public repository does not reproduce this, and it is not a published benchmark.',
-      'That does not mean these models always fail. The question is narrower: what breaks when image quality gets worse?',
+      'Severe defocus on the lesion cost 45.4 (DDR) and 32.2 (TJDR) more percentage points of detections than the same blur nearby, in the stronger detectors.',
+      'The blur is synthetic. Repeat photographs of the same eye did not show the same dependence, so the effect in naturally degraded photographs is still open.',
+      'Manuscript in preparation, not peer reviewed. Authors: Himesh Soni, Aryan Venugopalan, Neil Laturkar, Arjav Geyal Bhatt.',
     ],
     label: 'EXPERIMENT',
   },

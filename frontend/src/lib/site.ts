@@ -13,7 +13,6 @@ export const SITE = {
   linkedin: 'https://ae.linkedin.com/in/himesh-soni-994326310',
   instagram: 'https://www.instagram.com/hx.cr3',
   cv: '', // path of a PDF in public/ (e.g. '/cv.pdf'); empty until one exists
-  photo: '', // login picture in public/ (e.g. '/me.jpg'); empty shows a placeholder
   location: 'Dubai, UAE',
 };
 

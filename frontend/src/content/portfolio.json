@@ -150,7 +150,7 @@
     },
     {
      "title": "Contribution",
-     "text": "I wrote the pipeline in my repository: data preparation, training, calibration, deferral policies and tests."
+     "text": "Co-authored study with Aryan Venugopalan, Neil Laturkar and Arjav Geyal Bhatt, BITS Pilani Dubai. The grading and deferral pipeline is a separate strand in my repository."
     },
     {
      "title": "Methodology",
@@ -170,26 +170,26 @@
     },
     {
      "title": "Results",
-     "text": "A CPU smoke run on generated images exercises the whole pipeline. No benchmark or clinical results are claimed."
+     "text": "Haemorrhage study (manuscript in preparation, not peer reviewed): defocus, motion blur or contrast loss was applied on each detected haemorrhage or at a nearby location. After a published protocol, the test used 338 photographs from the DDR and TJDR test sets. All 12 endpoints were confirmed in six better-trained detectors and again in six stronger ones. In the stronger detectors severe defocus on the lesion cost 45.4 (DDR) and 32.2 (TJDR) more percentage points of detections than nearby; moderate defocus cost 6.7 and 2.8. DDR-source photographs were in the stronger detectors' training data, so only TJDR is fully external for them. The grading and deferral pipeline has only run on generated images and claims no results."
     },
     {
      "title": "Limitations",
-     "text": "Not yet verified on real retinal cohorts, five-seed training or the official RETFound checkpoint. Synthetic degradations only model real acquisition defects. This is not a medical device."
+     "text": "The degradation in the haemorrhage study is synthetic, and 141 haemorrhages photographed twice did not show the same dependence, so the effect in naturally degraded photographs is open. No reader study or clinical outcome. The grading pipeline is not yet verified on real cohorts or the official RETFound checkpoint. This is not a medical device."
     },
     {
      "title": "Progress",
-     "text": "Code implemented and smoke-tested."
+     "text": "Study written up; analysis code and tables are on the publication branch of the repository."
     },
     {
      "title": "Next steps",
-     "text": "A first pilot on real data, then reproducing a paired lesion-centred blur experiment inside this pipeline."
+     "text": "Finish and submit the manuscript; pilot the grading pipeline on real data."
     }
    ],
    "id": "retinopathy",
    "group": "current",
    "lab": "yes",
    "category": "projects",
-   "status": "Pipeline implemented, tested on synthetic data only",
+   "status": "Manuscript in preparation; grading pipeline tested on synthetic data only",
    "tech": [
     "Python",
     "PyTorch",
@@ -205,9 +205,12 @@
     "fundus",
     "diabetic",
     "medical",
-    "deferral"
+    "deferral",
+    "haemorrhage",
+    "blur",
+    "paper"
    ],
-   "summary": "Investigating how localized optical degradation and image quality affect diabetic retinopathy grading, risk estimation and prediction deferral.",
+   "summary": "Investigating how image degradation affects retinal models: a co-authored study of haemorrhage detection on real photographs, and a separate grading and deferral pipeline.",
    "file": "active_projects.md"
   },
   {
@@ -700,7 +703,7 @@
    "title": "Photography and filmmaking",
    "details": [],
    "id": "photography",
-   "summary": "Himesh enjoys composition, light, colour and visual storytelling, experiments with photography and filmmaking, and is Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai. He describes himself as not a videographer. Editing is done in DaVinci Resolve. Equipment: Canon EOS 250D, Samsung Galaxy S20 Ultra and OnePlus Nord CE 3 Lite. The pictures currently in the desktop's Photo Viewer are sample images, not his photographs. Photography is on Instagram at @hx.cr3. A transit film is in the works; its name is not released yet.",
+   "summary": "Himesh enjoys composition, light, colour and visual storytelling, experiments with photography and filmmaking, and is Vice President of the Reflexions Photography & Videography Club at BITS Pilani Dubai. He describes himself as not a videographer. Editing is done in DaVinci Resolve. Equipment: Canon EOS 250D, Samsung Galaxy S20 Ultra and OnePlus Nord CE 3 Lite. The desktop's photo gallery shows his own photographs. Photography is on Instagram at @hx.cr3. A transit film is in the works; its name is not released yet.",
    "category": "creative",
    "file": "creative_work.md"
   },

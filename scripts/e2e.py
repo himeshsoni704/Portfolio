@@ -13,7 +13,7 @@ def check(name, fn):
 def desktop(p):
     p.get_by_role('link', name='Explore my desktop').click(); p.wait_for_timeout(2500)
     p.get_by_test_id('boot-screen').count() and p.get_by_test_id('boot-screen').click()
-    p.get_by_test_id('login-enter-button').click(); p.wait_for_timeout(2500)
+    p.get_by_test_id('world2-taskbar').wait_for(); p.wait_for_timeout(1500)
 def ask(p, text):
     p.get_by_test_id('rocky-chat-input').fill(text); p.get_by_test_id('rocky-chat-submit').click(); p.wait_for_timeout(1500)
     return p.get_by_test_id('rocky-messages').inner_text()

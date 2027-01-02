@@ -1,5 +1,4 @@
-// The aurora sky shared by the Editorial/Vista toggle (a still frame,
-// t = 0) and the animated wallpaper of the desktop and login screen.
+// The aurora sky drawn behind the Editorial/Vista toggle (a still frame).
 
 const bell = (x: number) => Math.exp(-x * x);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));

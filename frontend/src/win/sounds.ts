@@ -50,16 +50,29 @@ function tone(c: AudioContext, freq: number, t0: number, dur: number, vol: numbe
   osc.stop(t0 + dur + 0.05);
 }
 
-// startup — glassy rising chime (original composition)
+// a small struck bell: bright attack, long ring
+function bell(c: AudioContext, freq: number, t0: number, vol: number) {
+  tone(c, freq, t0, 1.8, vol);
+  tone(c, freq * 2.76, t0, 0.5, vol * 0.3);
+  tone(c, freq * 5.4, t0, 0.18, vol * 0.12);
+}
+
+// startup — "tin, tin" over a soft swell (original composition)
 export function playStartup(): void {
   const c = ac();
   if (!c) return;
+  // Opened straight on the desktop, the browser holds audio until a click or key.
+  if (c.state === 'suspended') {
+    const wake = () => void c.resume();
+    window.addEventListener('pointerdown', wake, { once: true });
+    window.addEventListener('keydown', wake, { once: true });
+  }
   const t = c.currentTime + 0.05;
-  tone(c, 233.08, t, 2.2, 0.05, 'triangle'); // B♭3
-  tone(c, 349.23, t + 0.16, 2.2, 0.058, 'sine'); // F4
-  tone(c, 466.16, t + 0.32, 2.4, 0.066, 'sine'); // B♭4
-  tone(c, 698.46, t + 0.5, 2.6, 0.072, 'sine'); // F5
-  tone(c, 1396.9, t + 0.5, 1.4, 0.018, 'triangle'); // sparkle
+  bell(c, 1318.5, t, 0.11); // E6
+  bell(c, 1760, t + 0.24, 0.12); // A6
+  tone(c, 220, t + 0.24, 2.6, 0.04, 'triangle'); // A3
+  tone(c, 329.63, t + 0.4, 2.5, 0.045); // E4
+  tone(c, 554.37, t + 0.56, 2.4, 0.04); // C♯5
 }
 
 // logout — descending settle

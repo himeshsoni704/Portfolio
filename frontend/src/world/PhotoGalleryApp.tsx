@@ -345,8 +345,8 @@ export default function PhotoGalleryApp() {
           const s = i + 0.54 - frac;
           if (s < -11.45 || s > 9) continue;
           const col = i + base + 10;
-          // deterministic scatter so neighbours never repeat a frame
-          const id = list[mod(col * 2 + row * 3 + Math.floor(col / 3), list.length)];
+          // one slot per wall position (7 rows), so no photo shows twice at once
+          const id = list[mod(col * 7 + row, list.length)];
           const tile = tilesRef.current[id];
           if (tile) card(tile, s - 0.461, s + 0.461, row, id);
         }
